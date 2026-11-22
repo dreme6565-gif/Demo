@@ -1,0 +1,177 @@
+{
+  "pathsRelativeTo": "images/revision-01",
+  "covers": [
+    {
+      "id": "kitchens",
+      "name": "Кухни",
+      "alt": "Кухня с островом, ореховыми фасадами и светлой столешницей",
+      "src": "categories/kitchens.webp",
+      "size": [
+        506,
+        506
+      ]
+    },
+    {
+      "id": "hallways",
+      "name": "Прихожие",
+      "alt": "Встроенная прихожая с нишей, скамьёй и зеркалом",
+      "src": "categories/hallways.webp",
+      "size": [
+        506,
+        506
+      ]
+    },
+    {
+      "id": "wardrobes",
+      "name": "Шкафы",
+      "alt": "Закрытый встроенный шкаф с деревянными фасадами",
+      "src": "categories/wardrobes.webp",
+      "size": [
+        506,
+        506
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Гардеробные",
+      "alt": "Открытая гардеробная с рейлом, полками и ящиками",
+      "src": "categories/storage.webp",
+      "size": [
+        506,
+        506
+      ]
+    },
+    {
+      "id": "bathrooms",
+      "name": "Ванные",
+      "alt": "Подвесная тумба с двумя раковинами и большим зеркалом",
+      "src": "categories/bathrooms.webp",
+      "size": [
+        506,
+        506
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Другая мебель",
+      "alt": "ТВ-зона с тумбой и открытым стеллажом",
+      "src": "categories/other.webp",
+      "size": [
+        506,
+        506
+      ]
+    }
+  ],
+  "swatches": {
+    "oak": "#8A7B65",
+    "light": "#D9D2BF",
+    "olive": "#797E67",
+    "graphite": "#43423D"
+  },
+  "configurator": {
+    "kitchen": {
+      "label": "Кухня",
+      "lightDescription": "Под верхними шкафами на рабочую поверхность",
+      "size": [
+        762,
+        506
+      ],
+      "variants": {
+        "oak": {
+          "off": "configurator/kitchen-oak-off.webp",
+          "on": "configurator/kitchen-oak-on.webp"
+        },
+        "light": {
+          "off": "configurator/kitchen-light-off.webp",
+          "on": "configurator/kitchen-light-on.webp"
+        },
+        "olive": {
+          "off": "configurator/kitchen-olive-off.webp",
+          "on": "configurator/kitchen-olive-on.webp"
+        },
+        "graphite": {
+          "off": "configurator/kitchen-graphite-off.webp",
+          "on": "configurator/kitchen-graphite-on.webp"
+        }
+      }
+    },
+    "wardrobe": {
+      "label": "Шкаф",
+      "lightDescription": "В открытой секции шкафа",
+      "size": [
+        762,
+        506
+      ],
+      "variants": {
+        "oak": {
+          "off": "configurator/wardrobe-oak-off.webp",
+          "on": "configurator/wardrobe-oak-on.webp"
+        },
+        "light": {
+          "off": "configurator/wardrobe-light-off.webp",
+          "on": "configurator/wardrobe-light-on.webp"
+        },
+        "olive": {
+          "off": "configurator/wardrobe-olive-off.webp",
+          "on": "configurator/wardrobe-olive-on.webp"
+        },
+        "graphite": {
+          "off": "configurator/wardrobe-graphite-off.webp",
+          "on": "configurator/wardrobe-graphite-on.webp"
+        }
+      }
+    },
+    "hallway": {
+      "label": "Прихожая",
+      "lightDescription": "Под верхней полкой в нише прихожей",
+      "size": [
+        762,
+        506
+      ],
+      "variants": {
+        "oak": {
+          "off": "configurator/hallway-oak-off.webp",
+          "on": "configurator/hallway-oak-on.webp"
+        },
+        "light": {
+          "off": "configurator/hallway-light-off.webp",
+          "on": "configurator/hallway-light-on.webp"
+        },
+        "olive": {
+          "off": "configurator/hallway-olive-off.webp",
+          "on": "configurator/hallway-olive-on.webp"
+        },
+        "graphite": {
+          "off": "configurator/hallway-graphite-off.webp",
+          "on": "configurator/hallway-graphite-on.webp"
+        }
+      }
+    },
+    "other": {
+      "label": "Другой вариант",
+      "lightDescription": "В открытой полке тумбы",
+      "size": [
+        762,
+        506
+      ],
+      "variants": {
+        "oak": {
+          "off": "configurator/other-oak-off.webp",
+          "on": "configurator/other-oak-on.webp"
+        },
+        "light": {
+          "off": "configurator/other-light-off.webp",
+          "on": "configurator/other-light-on.webp"
+        },
+        "olive": {
+          "off": "configurator/other-olive-off.webp",
+          "on": "configurator/other-olive-on.webp"
+        },
+        "graphite": {
+          "off": "configurator/other-graphite-off.webp",
+          "on": "configurator/other-graphite-on.webp"
+        }
+      }
+    }
+  }
+}

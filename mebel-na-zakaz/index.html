@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Мебель по вашим размерам</title>
+<meta name="description" content="Кухни, шкафы и гардеробные по вашим размерам. Готовые работы, подбор материалов и цвета, предварительный расчёт.">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="img/scene/hero.webp" media="(min-width: 768px)">
+<link rel="preload" as="image" href="img/scene/hero-mobile.webp" media="(max-width: 767px)">
+<link rel="stylesheet" href="css/site.css?v=12">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search), d = document.documentElement;
+    var rm = q.get('rm') === '1' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    d.classList.add('js');
+    if (rm) d.classList.add('rm');
+    if (q.get('no3d') === '1') d.classList.add('no3d');
+  })();
+</script>
+<script type="importmap">{ "imports": { "three": "./js/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<a class="skip" href="#configure-title">Перейти к расчёту</a>
+
+<!-- Сцена: архитектурные фоны, ореховая панель, свет. Декоративный слой. -->
+<div class="stage" aria-hidden="true">
+  <div class="scene" data-scene="0" data-bg="hero"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="1" data-bg="seam"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="2" data-bg="atrium"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="3" data-bg="atrium-b"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="4" data-bg="seam-b"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="5" data-bg="atrium-c"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="scene" data-scene="6" data-bg="final"><div class="scene__img"></div><div class="scene__veil"></div></div>
+  <div class="beam"></div>
+  <div class="panel"><div class="panel__glow"></div></div>
+</div>
+
+<header class="hdr" id="hdr">
+  <div class="hdr__in">
+    <a class="brand" href="#top" aria-label="Мебель на заказ — в начало"><span class="brand__mark" aria-hidden="true"></span><span>Мебель на заказ</span></a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#works">Работы</a>
+      <a href="#configure">Конфигуратор</a>
+      <a href="#how">Как заказать</a>
+    </nav>
+    <a class="btn btn--dark hdr__cta" href="#configure-title" data-goto-config>Рассчитать проект</a>
+    <button class="btn btn--ghost hdr__menu" type="button" aria-expanded="false" aria-controls="menu">Меню</button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <a href="#works">Работы</a>
+    <a href="#configure">Конфигуратор</a>
+    <a href="#how">Как заказать</a>
+    <a href="#faq">Вопросы</a>
+    <a class="btn btn--dark" href="#configure-title" data-goto-config>Рассчитать проект</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. Интерьер -->
+  <section class="sec hero" id="top" data-sec="0">
+    <div class="wrap hero__wrap">
+      <div class="hero__text veil veil--light">
+        <p class="kicker">Кухни, шкафы и гардеробные</p>
+        <h1><span class="d-only">Мебель<br>по вашим<br>размерам</span><span class="m-only">Мебель по<br>вашим размерам</span></h1>
+        <p class="lead"><span class="d-only">Посмотрите готовые работы и подберите материалы и цвет для своего проекта.</span><span class="m-only">Готовые работы и подбор мебели для вашего пространства.</span></p>
+        <div class="hero__cta">
+          <a class="btn btn--dark" href="#configure-title" data-goto-config>Рассчитать проект</a>
+          <a class="btn btn--line" href="#works"><span class="d-only">Посмотреть работы</span><span class="m-only">Смотреть работы</span></a>
+        </div>
+      </div>
+    </div>
+    <figure class="hero__pic">
+      <img src="img/scene/hero-mobile.webp" alt="" width="700" height="950" fetchpriority="high">
+    </figure>
+    <p class="art-note">Иллюстрация интерьера</p>
+  </section>
+
+  <!-- 2. Устройство мебели, 3D -->
+  <section class="sec dark construction" id="construction" data-sec="1">
+    <div class="construction__frame" id="construction-frame">
+      <div class="wrap construction__wrap">
+        <div class="construction__text veil veil--dark">
+          <p class="kicker">Детали конструкции</p>
+          <h2>Как устроена мебель</h2>
+          <p class="lead">Корпус, полки и фасады<br>собираются по порядку.</p>
+        </div>
+      </div>
+      <div class="module" id="module">
+        <div class="module__stills" aria-hidden="true">
+          <img class="module__still" data-k="a" alt="" decoding="async">
+          <img class="module__still" data-k="b" alt="" decoding="async">
+        </div>
+        <canvas class="module__gl" aria-hidden="true"></canvas>
+      </div>
+      <p class="art-note art-note--line">3D-модель модуля</p>
+    </div>
+  </section>
+
+  <!-- 3. Работы -->
+  <section class="sec light works" id="works" data-sec="2" aria-labelledby="works-title">
+    <div class="wrap">
+      <div class="works__head">
+        <h2 id="works-title" class="veil veil--light">Наши работы</h2>
+        <p class="works__intro veil veil--light">Листайте категории свайпом.<br>Нажмите, чтобы открыть проекты.</p>
+      </div>
+      <p class="works__notice" id="works-notice" role="status" hidden></p>
+
+      <!-- Барабан категорий: шесть иллюстраций, бесконечная прокрутка -->
+      <div class="reel" id="reel" role="region" aria-roledescription="карусель" aria-label="Категории мебели" aria-describedby="reel-help">
+        <p class="sr-only" id="reel-help">Стрелки влево и вправо листают категории, Enter открывает проекты.</p>
+        <div class="reel__view" id="reel-view">
+          <div class="reel__stage" id="reel-stage"></div>
+        </div>
+        <div class="reel__nav">
+          <button class="arrow" type="button" id="reel-prev" aria-label="Предыдущая категория"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+          <p class="reel__count" id="reel-count" aria-hidden="true">1 / 6</p>
+          <button class="arrow" type="button" id="reel-next" aria-label="Следующая категория"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </div>
+        <p class="reel__note">Иллюстрация категории</p>
+        <p class="sr-only" aria-live="polite" id="reel-live"></p>
+      </div>
+
+      <!-- Реальные проекты выбранной категории -->
+      <div class="works__panel" id="works-panel" hidden>
+        <div class="works__panel-head">
+          <h3 id="works-panel-title" tabindex="-1">Кухни · проекты</h3>
+          <button type="button" class="link works__close" id="works-close">Закрыть</button>
+        </div>
+      <div class="rail" id="rail" role="region" aria-roledescription="карусель" aria-label="Проекты" tabindex="0">
+        <div class="rail__view" id="rail-view">
+          <ul class="rail__track" id="rail-track"></ul>
+        </div>
+      </div>
+      <div class="rail__foot veil veil--light">
+        <div class="progress" aria-hidden="true"><span id="rail-bar"></span></div>
+        <p class="count" id="rail-count" aria-hidden="true">1 / 1</p>
+        <button class="arrow" type="button" id="rail-prev" aria-label="Предыдущий проект"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+        <button class="arrow" type="button" id="rail-next" aria-label="Следующий проект"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </div>
+      <p class="sr-only" aria-live="polite" id="rail-live"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Конфигуратор -->
+  <section class="sec light configure" id="configure" data-sec="3" aria-labelledby="configure-title">
+    <div class="wrap">
+      <h2 id="configure-title" tabindex="-1" class="veil veil--light">Соберите свой проект</h2>
+      <p class="configure__intro veil veil--light"><span class="d-only">Выберите мебель, размеры и отделку для предварительного расчёта.</span><span class="m-only">Выберите размеры, цвет и отделку для предварительного расчёта.</span></p>
+      <div class="cfg">
+        <div class="cfg__preview">
+          <div class="preview" id="preview">
+            <img class="preview__img is-on" src="img/revision-01/configurator/kitchen-oak-off.webp" alt="Пример отделки: кухня, дуб, подсветка выключена" width="762" height="506" loading="lazy" decoding="async" data-preview="a">
+            <img class="preview__img" alt="" width="762" height="506" decoding="async" data-preview="b">
+            <img class="preview__ref" id="preview-ref" alt="" hidden>
+            <figure class="softclose" id="softclose" hidden>
+              <img id="softclose-img" alt="Дверца с доводчиком плавно закрывается" width="760" height="444">
+              <figcaption>Доводчик замедляет закрытие дверцы</figcaption>
+            </figure>
+          </div>
+          <p class="preview__note" id="preview-note">Пример отделки · Дуб · Подсветка выключена</p>
+          <p class="sr-only" aria-live="polite" id="preview-live"></p>
+        </div>
+
+        <form class="cfg__form" id="cfg" novalidate>
+          <div class="ref" id="ref" hidden>
+            <span class="ref__label">Проект-ориентир</span>
+            <span class="chip"><span id="ref-title"></span><button type="button" class="chip__x" id="ref-remove" aria-label="Убрать проект-ориентир">×</button></span>
+          </div>
+
+          <fieldset class="field">
+            <legend>Тип мебели</legend>
+            <div class="seg" id="type-seg">
+              <label><input type="radio" name="type" value="kitchen" checked><span>Кухня</span></label>
+              <label><input type="radio" name="type" value="wardrobe"><span data-wlabel>Шкаф</span></label>
+              <label><input type="radio" name="type" value="hallway"><span>Прихожая</span></label>
+              <label><input type="radio" name="type" value="other"><span><span class="d-only">Другой вариант</span><span class="m-only">Другое</span></span></label>
+            </div>
+            <p class="hint" id="type-hint" hidden></p>
+          </fieldset>
+
+          <!-- Кухня -->
+          <div class="group" data-for="kitchen">
+            <div class="row2">
+              <div class="field">
+                <label for="layout">Планировка</label>
+                <div class="select"><select id="layout" name="layout">
+                  <option value="straight">Прямая</option>
+                  <option value="corner">Угловая</option>
+                  <option value="u">П-образная</option>
+                </select></div>
+              </div>
+              <div class="field" data-wall="1">
+                <label for="wall1" data-wall-label>Длина стены, м</label>
+                <input class="input" id="wall1" name="wall1" inputmode="decimal" autocomplete="off" placeholder="Например, 2,8" aria-describedby="wall1-err">
+                <p class="err" id="wall1-err" hidden></p>
+              </div>
+            </div>
+            <div class="row2" id="walls-more" hidden>
+              <div class="field" data-wall="2">
+                <label for="wall2">Стена 2, м</label>
+                <input class="input" id="wall2" name="wall2" inputmode="decimal" autocomplete="off" placeholder="Например, 1,9" aria-describedby="wall2-err">
+                <p class="err" id="wall2-err" hidden></p>
+              </div>
+              <div class="field" data-wall="3" hidden>
+                <label for="wall3">Стена 3, м</label>
+                <input class="input" id="wall3" name="wall3" inputmode="decimal" autocomplete="off" placeholder="Например, 1,6" aria-describedby="wall3-err">
+                <p class="err" id="wall3-err" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Шкаф / гардеробная / прихожая -->
+          <div class="group" data-for="wardrobe hallway" hidden>
+            <div class="row3">
+              <div class="field">
+                <label for="width">Ширина, м</label>
+                <input class="input" id="width" name="width" inputmode="decimal" autocomplete="off" placeholder="0,3–10" aria-describedby="width-err">
+                <p class="err" id="width-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="depth">Глубина, м</label>
+                <input class="input" id="depth" name="depth" inputmode="decimal" autocomplete="off" placeholder="0,25–1,2" aria-describedby="depth-err">
+                <p class="err" id="depth-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="height">Высота, м</label>
+                <input class="input" id="height" name="height" inputmode="decimal" autocomplete="off" placeholder="0,5–4" aria-describedby="height-err">
+                <p class="err" id="height-err" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Другое -->
+          <div class="group" data-for="other" hidden>
+            <div class="field">
+              <label for="other-desc">Что нужно сделать</label>
+              <textarea class="input" id="other-desc" name="otherDesc" rows="3" maxlength="500" placeholder="Например, тумба под телевизор во всю стену" aria-describedby="other-desc-count"></textarea>
+              <p class="hint" id="other-desc-count">0 / 500</p>
+            </div>
+            <div class="field">
+              <label for="other-size">Размеры, если известны</label>
+              <input class="input" id="other-size" name="otherSize" maxlength="80" autocomplete="off" placeholder="Например, 2,4 × 0,45 × 0,6 м">
+            </div>
+          </div>
+
+          <label class="check" id="unknown-wrap"><input type="checkbox" id="unknown" name="unknown"><span>Пока не знаю размеры</span></label>
+
+          <fieldset class="field">
+            <legend>Цвет фасадов</legend>
+            <div class="swatches" id="swatches">
+              <label class="sw"><input type="radio" name="color" value="oak" checked><span class="sw__c" style="--c:#8A7B65"></span><span class="sw__t">Дуб</span></label>
+              <label class="sw"><input type="radio" name="color" value="light"><span class="sw__c" style="--c:#D9D2BF"></span><span class="sw__t">Светлый</span></label>
+              <label class="sw"><input type="radio" name="color" value="olive"><span class="sw__c" style="--c:#797E67"></span><span class="sw__t">Олива</span></label>
+              <label class="sw"><input type="radio" name="color" value="graphite"><span class="sw__c" style="--c:#43423D"></span><span class="sw__t">Графит</span></label>
+              <label class="sw sw--other"><input type="radio" name="color" value="custom"><span class="sw__c sw__c--other"></span><span class="sw__t">Другой</span></label>
+            </div>
+            <div class="field field--sub" id="custom-color-wrap" hidden>
+              <label for="custom-color">Какой цвет нужен</label>
+              <input class="input" id="custom-color" name="customColor" maxlength="80" autocomplete="off" placeholder="Например, тёплый белый матовый">
+            </div>
+          </fieldset>
+
+          <div class="row2">
+            <div class="field">
+              <label for="material">Материал фасадов</label>
+              <div class="select"><select id="material" name="material" aria-describedby="material-err"></select></div>
+              <p class="err" id="material-err" hidden></p>
+            </div>
+            <div class="field">
+              <label for="drawers">Доп. ящики, шт.</label>
+              <input class="input" id="drawers" name="drawers" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="drawers-err">
+              <p class="err" id="drawers-err" hidden></p>
+            </div>
+          </div>
+
+          <fieldset class="field opts">
+            <legend>Опции</legend>
+            <label class="check"><input type="checkbox" name="softClose" id="opt-soft"><span>Доводчики</span></label>
+            <label class="check"><input type="checkbox" name="lighting" id="opt-light"><span>Подсветка</span></label>
+            <p class="hint opts__hint" id="light-hint" hidden></p>
+          </fieldset>
+
+          <div class="total" id="total">
+            <div class="total__text">
+              <p class="total__label"><span id="total-label">Предварительный итог</span> <span class="badge" id="test-badge" hidden>Тестовый тариф</span></p>
+              <p class="total__sum" id="total-sum" aria-live="polite">Укажите размеры и материал</p>
+              <p class="total__note" id="total-note" hidden>Предварительный расчёт. Итог зависит от согласованной комплектации.</p>
+            </div>
+            <button class="btn btn--dark total__btn" type="submit">Открыть расчёт <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+          </div>
+          <div class="reset">
+            <button type="button" class="link" id="reset">Сбросить</button>
+            <span id="reset-ask" hidden>Сбросить параметры? <button type="button" class="link" id="reset-yes">Да</button> <button type="button" class="link" id="reset-no">Нет</button></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Процесс -->
+  <section class="sec dark how" id="how" data-sec="4" aria-labelledby="how-title">
+    <div class="wrap how__wrap">
+      <div class="how__text veil veil--dark">
+        <h2 id="how-title">От идеи до проекта</h2>
+        <ol class="steps">
+          <li><b>Покажите, что нравится</b><span>Выберите работу или опишите свою идею.</span></li>
+          <li><b>Согласуйте конфигурацию</b><span>Уточните размеры, материалы и наполнение.</span></li>
+          <li><b>Получите расчёт</b><span>Отправьте параметры, чтобы уточнить стоимость.</span></li>
+        </ol>
+      </div>
+      <figure class="how__pic">
+        <img src="img/works/process-01-m.webp" srcset="img/works/process-01-m.webp 820w, img/works/process-01.webp 1400w" sizes="(min-width: 1024px) 42vw, 90vw" alt="Мастерская: сборка корпуса мебели на рабочем столе" loading="lazy" decoding="async" width="1400" height="1050">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Вопросы -->
+  <section class="sec light faq" id="faq" data-sec="5" aria-labelledby="faq-title">
+    <div class="wrap faq__wrap">
+      <h2 id="faq-title" class="veil veil--light">Частые вопросы</h2>
+      <div class="faq__list veil veil--light">
+        <details><summary><span class="d-only">Что нужно для предварительного расчёта?</span><span class="m-only">Что нужно для расчёта?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Выберите тип мебели, укажите примерные размеры и пожелания к отделке. Если у вас есть фото или план, его можно добавить в переписке.</p></div></details>
+        <details><summary><span class="d-only">Можно взять работу из портфолио за основу?</span><span class="m-only">Можно взять работу за основу?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Да. Откройте проект и нажмите кнопку выбора. Он сохранится в вашей заявке как визуальный ориентир.</p></div></details>
+        <details><summary><span class="d-only">Что делать, если точных размеров пока нет?</span><span class="m-only">Что делать, если размеров нет?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>Выберите «Пока не знаю размеры» и опишите, что хотите. Примерную конфигурацию можно отправить для обсуждения.</p></div></details>
+        <details><summary><span class="d-only">Как отправить фото или план помещения?</span><span class="m-only">Как отправить фото или план?</span><i aria-hidden="true"></i></summary><div class="faq__a"><p>После открытия чата добавьте фото или план вручную. Сайт подготовит текст с выбранными параметрами.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Заявка -->
+  <section class="sec dark contact" id="contact" data-sec="6" aria-labelledby="contact-title">
+    <div class="wrap contact__wrap">
+      <div class="contact__text veil veil--dark">
+        <h2 id="contact-title">Обсудим вашу мебель?</h2>
+        <button class="btn btn--sage contact__cta" type="button" id="contact-cta">Подготовить заявку</button>
+        <div class="contact__foot">
+          <a class="brand brand--light" href="#top" aria-label="Мебель на заказ — в начало"><span class="brand__mark" aria-hidden="true"></span><span>Мебель на заказ</span></a>
+          <p class="contact__demo">Демо-версия. Название, контакты и тарифы появятся после подтверждения.<br>Фоны первого экрана и разделов — иллюстрации, работы в портфолио — реальные фото.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Проект -->
+<dialog class="dlg dlg--project" id="project" aria-labelledby="project-title">
+  <div class="pj">
+    <div class="pj__top">
+      <button class="btn btn--line pj__back" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg> Назад</button>
+      <button class="pj__x" type="button" data-close aria-label="Закрыть проект">×</button>
+    </div>
+    <div class="pj__media">
+      <div class="pj__stage" id="pj-stage" tabindex="0" aria-label="Фотографии проекта"></div>
+      <button class="arrow arrow--on-photo pj__prev" type="button" id="pj-prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+      <button class="arrow arrow--on-photo pj__next" type="button" id="pj-next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <p class="pj__count" id="pj-count" aria-live="polite"></p>
+    </div>
+    <div class="pj__thumbs" id="pj-thumbs"></div>
+    <div class="pj__info">
+      <p class="kicker" id="pj-cat"></p>
+      <h3 id="project-title"></h3>
+      <p class="pj__desc" id="pj-desc"></p>
+      <button class="btn btn--dark pj__cta" type="button" id="pj-choose">Взять проект за основу</button>
+      <p class="pj__hint">Проект сохранится как ориентир. Размеры и цену по фото не подставляем — их вы укажете сами.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- Расчёт и сообщение -->
+<dialog class="dlg dlg--summary" id="summary" aria-labelledby="summary-title">
+  <div class="sm">
+    <div class="sm__top">
+      <h3 id="summary-title">Ваш расчёт</h3>
+      <button class="pj__x" type="button" data-close aria-label="Закрыть расчёт">×</button>
+    </div>
+    <dl class="sm__params" id="sm-params"></dl>
+    <div class="sm__calc" id="sm-calc"></div>
+    <div class="field">
+      <label for="sm-comment">Комментарий</label>
+      <textarea class="input" id="sm-comment" rows="2" maxlength="500" placeholder="Например, нужна встроенная посудомойка"></textarea>
+    </div>
+    <div class="field">
+      <label for="sm-text">Текст сообщения</label>
+      <textarea class="input sm__text" id="sm-text" rows="8" readonly></textarea>
+    </div>
+    <p class="hint">Фото или план помещения добавьте в чате после открытия.</p>
+    <div class="sm__actions">
+      <a class="btn btn--dark" id="sm-wa" href="#" target="_blank" rel="noopener">Открыть WhatsApp</a>
+      <button class="btn btn--line" type="button" id="sm-copy">Скопировать сообщение</button>
+    </div>
+    <p class="hint" id="sm-status" role="status"></p>
+  </div>
+</dialog>
+
+<script src="js/config.js?v=1"></script>
+<script type="module" src="js/main.js?v=12"></script>
+</body>
+</html>

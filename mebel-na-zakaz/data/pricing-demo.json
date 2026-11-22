@@ -1,0 +1,15 @@
+{
+  "status": "development_only",
+  "currency": "RUB",
+  "units": "kopecks",
+  "currencyFactor": 100,
+  "kitchens": {
+    "basePerMeter": 3000000,
+    "facePerMeter": {"chipboard": 600000, "mdf": 1100000, "veneer": 1650000},
+    "options": {"softClose": 600000, "extraDrawerEach": 310000, "lighting": 920000}
+  },
+  "wardrobes": {"basePerMeterWidth": 3600000},
+  "hallways": {"basePerMeterWidth": 3300000},
+  "other": null,
+  "fixture": {"lengthMm": 2800, "material": "mdf", "softClose": true, "expectedTotal": 12080000}
+}
