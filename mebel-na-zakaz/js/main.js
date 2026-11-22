@@ -22,7 +22,7 @@ const BG = {
   m: { hero: 'img/scene/walnut-atrium-mobile.webp', seam: 'img/scene/material-seam.webp', atrium: 'img/scene/walnut-atrium-mobile.webp', 'atrium-b': 'img/scene/walnut-atrium-mobile.webp', 'seam-b': 'img/scene/material-seam.webp', 'atrium-c': 'img/scene/walnut-atrium-mobile.webp', final: 'img/scene/material-seam.webp' }
 };
 // Длины переходов, доли высоты окна (ревизия 01, медленнее v2): desktop / mobile
-const LEN = { d: [.83, .73, .53, .57, .46, .53], m: [.60, .55, .39, .43, .34, .42] };
+const LEN = { d: [.83, .73, .53, .57, .46, .53], m: [.95, .85, .70, .75, .62, .68] }; // телефон — длиннее (просьба Сергея 23.11)
 // Сборка шкафа: ход после совпадения верха секции с верхом окна + пауза на собранном кадре
 const ASM = { d: { run: .65, hold: .18 }, m: { run: .52, hold: .16 } };
 // Положение световой линии в каждой сцене (доля ширины)
@@ -57,9 +57,13 @@ const stage = (() => {
     sec.style.setProperty('--run', Math.round((a.run + a.hold) * v) + 'px');
   }
 
+  let measuredW = 0;
   function measure() {
     sizeConstruction();
     vh = innerHeight; vw = innerWidth; kind = isMobile() ? 'm' : 'd';
+    // Мгновенный перескок фона — только при первой раскладке и смене ширины,
+    // не при догрузке картинок или раскрытии блоков (иначе на телефоне фон «прыгает»)
+    const widthChanged = vw !== measuredW; measuredW = vw;
     tops = secs.map((s) => s.getBoundingClientRect().top + scrollY);
     // Длина перехода не больше реально доступной прокрутки (короткий последний раздел)
     const maxScroll = Math.max(0, D.documentElement.scrollHeight - vh);
@@ -67,8 +71,7 @@ const stage = (() => {
       const avail = vh * .88 - (tops[i + 1] - maxScroll);
       return Math.max(vh * .12, Math.min(l * vh, avail));
     });
-    loaded.clear();
-    snapNext = true;
+    if (widthChanged) { loaded.clear(); snapNext = true; }
     kick();
   }
   function ensureBg(i) {
@@ -80,10 +83,17 @@ const stage = (() => {
     raf = 0;
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     const target = scrollY;
-    if (snapNext || RM() || Math.abs(target - sy) > vh * 1.5) { sy = target; snapNext = false; }
+    // Большой прыжок (якорь, восстановление позиции) показываем сразу. На телефоне порог выше,
+    // чтобы быстрый взмах пальцем не перескакивал через смену фона
+    if (snapNext || RM() || Math.abs(target - sy) > vh * (kind === 'm' ? 4 : 1.5)) { sy = target; snapNext = false; }
     else {
-      const tau = kind === 'm' ? .15 : .20; // ревизия 01: мягче догоняет прокрутку
-      sy += (target - sy) * (1 - Math.exp(-dt / tau));
+      const tau = kind === 'm' ? .34 : .20;  // телефон: фон догоняет прокрутку мягче
+      let step = (target - sy) * (1 - Math.exp(-dt / tau));
+      if (kind === 'm') {                     // и не быстрее ~1,3 экрана в секунду — глаз успевает за сменой сцены
+        const vmax = vh * 1.3 * dt;
+        step = clamp(step, -vmax, vmax);
+      }
+      sy += step;
       if (Math.abs(target - sy) < .3) sy = target;
     }
     render();
@@ -110,7 +120,7 @@ const stage = (() => {
       const sc = scenes[s];
       let vis = false, clip = 'none', shift = 0;
       if (s === base) vis = true;
-      else if (s === base + 1 && !rm) {
+      else if (s > base && !rm) {             // длинные переходы могут перекрываться — раскрываем каждую сцену своей кромкой
         const pp = p[s - 1];
         if (pp > 0) {
           vis = true;
