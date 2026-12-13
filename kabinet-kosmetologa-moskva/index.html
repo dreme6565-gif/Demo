@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Кабинет косметолога · Москва — демо</title>
+  <meta name="description" content="Демонстрационный сайт нового косметологического кабинета в Москве. Состав услуг и цены временные.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F8F7F3">
+  <link rel="preload" href="assets/fonts/BonaNova-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/img/hero-1600.avif" as="image" type="image/avif" media="(min-width: 768px)">
+  <link rel="preload" href="assets/img/hero-900.avif" as="image" type="image/avif" media="(max-width: 767px)">
+  <link rel="preload" href="assets/img/tile-exact-source.svg" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script>
+    // До первой отрисовки: включаем движение только если оно разрешено.
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      d.classList.remove('no-js');
+      d.classList.add('js');
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || q.get('motion') === '0';
+      if (!reduce) d.classList.add('motion');
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#approach">Перейти к содержанию</a>
+
+  <!-- Компактная шапка после первого экрана -->
+  <header class="minibar" id="minibar" aria-label="Навигация">
+    <a class="brand brand--mini" href="#hero">Кабинет косметолога</a>
+    <nav class="minibar-nav" aria-label="Разделы">
+      <a href="#approach">Подход</a>
+      <a href="#services">Услуги</a>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#about">О кабинете</a>
+    </nav>
+    <button class="burger burger--mini" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+      <span class="sr-only">Открыть меню</span><span class="burger-lines" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <!-- S1 · hero -->
+  <div class="hero-wrap" id="hero-wrap">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <header class="hero-header">
+        <a class="brand" href="#hero">Кабинет <span class="brand-break">косметолога</span></a>
+        <nav class="hero-nav" aria-label="Основная навигация">
+          <a href="#approach">Подход</a>
+          <a href="#services">Услуги</a>
+          <a href="#calculator">Калькулятор</a>
+          <a href="#about">О кабинете</a>
+        </nav>
+        <a class="btn btn--dark hero-header-cta" href="#request">Обсудить запрос</a>
+        <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+          <span class="sr-only">Открыть меню</span><span class="burger-lines" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <div class="hero-media">
+        <picture>
+          <source type="image/avif" srcset="assets/img/hero-900.avif 900w, assets/img/hero-1600.avif 1536w" sizes="100vw">
+          <img class="hero-img" src="assets/img/hero-1600.jpg" srcset="assets/img/hero-900.jpg 900w, assets/img/hero-1600.jpg 1536w" sizes="100vw"
+               width="1536" height="1024" fetchpriority="high"
+               alt="Концептуальный портрет: крупный план лица у светлой ткани (сгенерированное изображение)">
+        </picture>
+      </div>
+
+      <div class="hero-body">
+        <p class="eyebrow hero-eyebrow">Москва <span aria-hidden="true">/</span> <span class="d-only">косметологический кабинет</span><span class="m-only">косметология</span></p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="sr-only">Кожа в центре внимания</span>
+          <span class="ht ht-1" aria-hidden="true" data-split>Кожа</span>
+          <span class="ht ht-2" aria-hidden="true" data-split>в центре внимания</span>
+        </h1>
+      </div>
+
+      <div class="hero-foot">
+        <p>Уход, который начинается с вашего запроса</p>
+        <a href="#approach" class="hero-scroll">Листайте <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="btn btn--dark btn--wide hero-cta-m" href="#request">Обсудить запрос <span class="arrow" aria-hidden="true"></span></a>
+    </section>
+  </div>
+
+  <main id="main">
+    <!-- S2 · approach -->
+    <section class="section approach" id="approach" aria-labelledby="approach-title">
+      <div class="container">
+        <p class="eyebrow">Подход</p>
+        <h2 class="h2 approach-title" id="approach-title">
+          <span class="line">Забота начинается</span>
+          <span class="line line--indent">с&nbsp;внимания к&nbsp;деталям.</span>
+        </h2>
+        <p class="lead approach-lead">Сначала — ваш вопрос. Затем — разговор о&nbsp;том, какой уход может подойти именно вам.</p>
+
+        <div class="approach-media">
+          <figure class="approach-relief" id="approach-relief">
+            <picture>
+              <img class="relief-wall" src="assets/img/relief-wall-700.jpg" srcset="assets/img/relief-wall-700.jpg 700w, assets/img/relief-wall-1200.jpg 1200w" sizes="(min-width: 1024px) 34vw, 100vw"
+                   width="1254" height="1254" fetchpriority="low" decoding="async"
+                   alt="Абстрактный рельеф из белой керамики (концептуальное изображение)">
+            </picture>
+            <!-- Единственная плитка: стоит на своём месте на стене; при движении этот же элемент перелетает к метке в блоке запроса. -->
+            <div class="tile" id="tile" aria-hidden="true">
+              <img class="tile-img" src="assets/img/tile-exact-source.svg" width="590" height="585" alt="">
+            </div>
+          </figure>
+          <figure class="approach-treatment">
+            <picture>
+              <img src="assets/img/treatment-800.jpg" srcset="assets/img/treatment-800.jpg 800w, assets/img/treatment-1400.jpg 1400w" sizes="(min-width: 1024px) 52vw, 100vw"
+                   width="1536" height="1024" fetchpriority="low" decoding="async"
+                   alt="Иллюстрация ухода за лицом у рельефной стены (сгенерированное изображение, не работа кабинета)">
+            </picture>
+            <figcaption class="tag">Свет <span aria-hidden="true">/</span> фактура</figcaption>
+          </figure>
+        </div>
+        <p class="footnote approach-note">Минеральные поверхности. Спокойный свет. Никакого визуального шума. <span class="muted-2">Изображения — концепция, не фото кабинета.</span></p>
+      </div>
+    </section>
+
+    <!-- S3 · request -->
+    <section class="section request" id="request" aria-labelledby="request-title">
+      <div class="container">
+        <p class="eyebrow">Ваш запрос</p>
+        <h2 class="h2 request-title" id="request-title"><span class="line">О&nbsp;чём</span> <span class="line line--indent-m">поговорим?</span></h2>
+        <p class="sub">Выберите то, что ближе. Если пока не&nbsp;знаете — просто задайте вопрос.</p>
+
+        <div class="request-card">
+          <fieldset class="topics">
+            <legend class="label">Ваша тема</legend>
+            <label class="topic"><input type="radio" name="topic" value="Есть вопрос о коже"><span class="topic-name">Есть вопрос о&nbsp;коже</span><span class="topic-arrow" aria-hidden="true"></span></label>
+            <label class="topic"><input type="radio" name="topic" value="Нужен уход"><span class="topic-name">Нужен уход</span><span class="topic-arrow" aria-hidden="true"></span></label>
+            <label class="topic"><input type="radio" name="topic" value="Интересует процедура"><span class="topic-name">Интересует процедура</span><span class="topic-arrow" aria-hidden="true"></span></label>
+            <label class="topic"><input type="radio" name="topic" value="Хочу спросить"><span class="topic-name">Хочу спросить</span><span class="topic-arrow" aria-hidden="true"></span></label>
+            <p class="footnote topics-note">Можно начать и&nbsp;без названия процедуры. Выбор можно изменить в&nbsp;любой момент.</p>
+          </fieldset>
+
+          <div class="request-visual">
+            <picture>
+              <source type="image/avif" srcset="assets/img/hero-900.avif">
+              <img class="request-img" src="assets/img/hero-900.jpg" width="900" height="600" fetchpriority="low" decoding="async"
+                   alt="Концептуальный портрет (сгенерированное изображение, не специалист кабинета)">
+            </picture>
+            <span class="fold-mark" id="fold-mark" aria-hidden="true"></span>
+            <div class="request-reply" aria-live="polite">
+              <p class="label label--wide">Продолжим разговор</p>
+              <p class="request-reply-title" id="topic-title">Выберите то, что ближе</p>
+              <p class="request-reply-text" id="topic-text">Тему можно изменить в&nbsp;любой момент — это не&nbsp;запись и&nbsp;не&nbsp;диагноз.</p>
+              <a class="btn btn--dark" href="#calculator">Обсудить запрос</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S4 · services -->
+    <section class="section services" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <p class="eyebrow">Направления</p>
+        <div class="services-head">
+          <h2 class="h2 services-title" id="services-title"><span class="line">Услуги</span> <span class="line line--indent-m">и&nbsp;цены</span></h2>
+          <p class="demo-note"><strong>ДЕМО · СОСТАВ И&nbsp;ЦЕНЫ ВРЕМЕННЫЕ</strong><span>клиентка пока не&nbsp;подтвердила</span></p>
+        </div>
+        <div class="price-list">
+          <div class="price-group">
+            <h3 class="price-zone">Лицо</h3>
+            <ul>
+              <li><span>Уход для лица</span><span class="price">4&nbsp;500&nbsp;₽</span></li>
+              <li><span>Массаж лица</span><span class="price">3&nbsp;500&nbsp;₽</span></li>
+            </ul>
+          </div>
+          <div class="price-group">
+            <h3 class="price-zone">Тело</h3>
+            <ul>
+              <li><span>Уход для тела</span><span class="price">5&nbsp;500&nbsp;₽</span></li>
+              <li><span>Массаж тела</span><span class="price">4&nbsp;000&nbsp;₽</span></li>
+            </ul>
+          </div>
+          <div class="price-group">
+            <h3 class="price-zone">Ноги</h3>
+            <ul>
+              <li><span>Уход для ног</span><span class="price">3&nbsp;200&nbsp;₽</span></li>
+              <li><span>Массаж ног</span><span class="price">2&nbsp;800&nbsp;₽</span></li>
+            </ul>
+          </div>
+          <hr class="price-end" id="price-end">
+        </div>
+      </div>
+    </section>
+
+    <!-- S5 · calculator -->
+    <section class="section calc" id="calculator" aria-labelledby="calc-title">
+      <div class="container">
+        <div class="calc-head">
+          <p class="eyebrow">Интерактивный выбор</p>
+          <p class="demo-pill">ДЕМО · <span class="d-only">ЦЕНЫ ВРЕМЕННЫЕ</span><span class="m-only">УСЛУГИ И&nbsp;ЦЕНЫ ВРЕМЕННЫЕ</span></p>
+          <h2 class="h2 calc-title" id="calc-title"><span class="line">Соберите</span> <span class="line line--indent-m">свой уход</span></h2>
+          <p class="sub calc-sub"><span class="d-only">Выберите области и&nbsp;добавьте процедуры в&nbsp;предварительный список.</span><span class="m-only">Выберите одну или несколько зон.</span></p>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-zones card" data-reveal>
+            <p class="label">Зоны внимания</p>
+            <h3 class="calc-zones-title" id="zones-title">Что вас интересует?</h3>
+            <div class="zone-list" role="group" aria-labelledby="zones-title">
+              <button type="button" class="zone-btn" data-zone="face" aria-pressed="false"><span class="zone-radio" aria-hidden="true"></span><span class="zone-name">Лицо</span><span class="zone-dot" aria-hidden="true"></span></button>
+              <button type="button" class="zone-btn" data-zone="body" aria-pressed="false"><span class="zone-radio" aria-hidden="true"></span><span class="zone-name">Тело</span><span class="zone-dot" aria-hidden="true"></span></button>
+              <button type="button" class="zone-btn" data-zone="legs" aria-pressed="false"><span class="zone-radio" aria-hidden="true"></span><span class="zone-name">Ноги</span><span class="zone-dot" aria-hidden="true"></span></button>
+            </div>
+            <p class="footnote zones-note"><span class="d-only">Можно выбрать несколько зон.<br>Коснитесь фигуры или названия.</span><span class="m-only">Нажмите на&nbsp;фигуру или название зоны. Можно выбрать несколько.</span></p>
+          </div>
+
+          <div class="calc-figure" id="calc-figure">
+            <div class="figure-stage" id="figure-stage">
+              <picture>
+                <source type="image/avif" srcset="assets/img/figure-800.avif">
+                <img class="figure-img" src="assets/img/figure-800.png" width="800" height="1200" fetchpriority="low" decoding="async"
+                     alt="Скульптурная фарфоровая фигура для выбора зон (условное изображение, не человек)">
+              </picture>
+              <svg class="figure-lines" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false">
+                <ellipse class="outer-arc" id="outer-arc" cx="640" cy="772" rx="342" ry="749" pathLength="100"></ellipse>
+                <ellipse class="zone-contour" data-contour="face" cx="512" cy="165" rx="132" ry="160"></ellipse>
+                <ellipse class="zone-contour" data-contour="body" cx="517" cy="518" rx="198" ry="245"></ellipse>
+                <ellipse class="zone-contour" data-contour="legs" cx="526" cy="1114" rx="182" ry="323"></ellipse>
+              </svg>
+              <span class="zone-marker" data-marker="face" style="--x:62%;--y:10%" aria-hidden="true"><i></i><b>Лицо</b></span>
+              <span class="zone-marker" data-marker="body" style="--x:66%;--y:37%" aria-hidden="true"><i></i><b>Тело</b></span>
+              <span class="zone-marker" data-marker="legs" style="--x:65%;--y:74.5%" aria-hidden="true"><i></i><b>Ноги</b></span>
+              <button type="button" class="zone-hit" data-zone="face" aria-pressed="false" aria-label="Зона «Лицо» на фигуре" style="--l:36%;--t:1%;--w:28%;--h:18%"></button>
+              <button type="button" class="zone-hit" data-zone="body" aria-pressed="false" aria-label="Зона «Тело» на фигуре" style="--l:22%;--t:19%;--w:56%;--h:28%"></button>
+              <button type="button" class="zone-hit" data-zone="legs" aria-pressed="false" aria-label="Зона «Ноги» на фигуре" style="--l:28%;--t:47%;--w:46%;--h:52%"></button>
+            </div>
+            <p class="figure-caption footnote">Скульптурная фигура · выбор зоны</p>
+          </div>
+
+          <div class="calc-list card" data-reveal>
+            <p class="label">Процедуры</p>
+            <h3 class="calc-list-title" id="list-title">Выберите зону</h3>
+            <p class="footnote list-sub">Показаны только процедуры выбранных зон</p>
+            <div class="proc-empty" id="proc-empty">
+              <p class="proc-empty-title">Нажмите на&nbsp;фигуру</p>
+              <p class="proc-empty-text">или выберите зону <span class="d-only">слева</span><span class="m-only">выше</span>.</p>
+            </div>
+            <ul class="proc-list" id="proc-list" aria-labelledby="list-title"></ul>
+            <div class="calc-total">
+              <p class="label">Предварительный итог <span class="demo-tag">демо</span></p>
+              <p class="total" id="total" aria-live="polite" aria-atomic="true">0&nbsp;₽</p>
+              <p class="sr-only" id="total-status" aria-live="polite"></p>
+              <button type="button" class="btn btn--dark btn--wide btn--wa" id="wa-open" disabled aria-describedby="wa-note">
+                Написать в&nbsp;WhatsApp <span class="arrow" aria-hidden="true"></span>
+              </button>
+              <p class="footnote wa-note" id="wa-note">Сначала откроется сообщение для проверки. Демо: номер кабинета не&nbsp;подключён.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S6 · about -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="about-media" id="about-media">
+        <picture>
+          <source type="image/avif" srcset="assets/img/relief-1200.avif">
+          <img src="assets/img/relief-1200.jpg" width="1254" height="1254" loading="lazy" decoding="async"
+               alt="Керамический рельеф — временный визуал до получения настоящей фотографии специалиста">
+        </picture>
+      </div>
+      <div class="about-body" id="about-body">
+        <p class="eyebrow">Знакомство</p>
+        <h2 class="h2 about-title" id="about-title"><span class="line">Человек</span> <span class="line line--indent">за&nbsp;заботой.</span></h2>
+        <hr class="rule">
+        <p class="lead about-text">Здесь будут настоящее имя, фотография и&nbsp;подтверждённые сведения о&nbsp;специалисте.</p>
+        <p class="footnote about-note">Место для реального фото специалиста</p>
+      </div>
+      <div class="about-shade" id="about-shade" aria-hidden="true"></div>
+    </section>
+
+    <!-- S7 · contact -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="container">
+        <p class="eyebrow eyebrow--light">Связь</p>
+        <h2 class="h2 contact-title" id="contact-title"><span class="line" data-rise>Обсудим</span> <span class="line line--indent" data-rise>ваш запрос.</span></h2>
+        <div class="contact-row">
+          <div class="contact-text">
+            <p class="lead">Оставьте вопрос — следующий шаг будет согласован лично.</p>
+            <p class="contact-sub">Демо: номер кабинета пока не&nbsp;подключён — WhatsApp предложит выбрать адресата.</p>
+          </div>
+          <button type="button" class="btn btn--light btn--xl" id="contact-open">Обсудить запрос <span class="arrow" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <footer class="footer container">
+        <p class="footer-brand">Кабинет косметолога</p>
+        <p class="footer-meta">Москва <span aria-hidden="true">/</span> Контакты уточняются</p>
+        <p class="footer-legal">Демонстрационная версия. Изображения сгенерированы для концепции и&nbsp;не&nbsp;являются фотографиями кабинета, специалиста или результатов процедур.</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Мобильное меню -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Меню" hidden>
+    <div class="menu-top">
+      <a class="brand" href="#hero" data-menu-link>Кабинет <span class="brand-break">косметолога</span></a>
+      <button class="burger burger--close" type="button" data-menu-close><span class="sr-only">Закрыть меню</span><span class="burger-lines" aria-hidden="true"></span></button>
+    </div>
+    <p class="label menu-label">Меню</p>
+    <nav aria-label="Разделы">
+      <a href="#approach" data-menu-link>Подход</a>
+      <a href="#services" data-menu-link>Услуги</a>
+      <a href="#calculator" data-menu-link>Калькулятор</a>
+      <a href="#about" data-menu-link>О&nbsp;кабинете</a>
+    </nav>
+    <a class="btn btn--dark btn--wide menu-cta" href="#request" data-menu-link>Обсудить запрос</a>
+    <p class="footnote menu-hint">Закрыть меню — Escape или кнопка сверху</p>
+  </div>
+
+  <!-- Предпросмотр WhatsApp -->
+  <dialog class="wa-dialog" id="wa-dialog" aria-labelledby="wa-title" aria-describedby="wa-desc">
+    <div class="wa-inner">
+      <button type="button" class="wa-close" data-wa-close><span class="sr-only">Закрыть предпросмотр</span><span aria-hidden="true">×</span></button>
+      <p class="label"><span class="d-only">Перед переходом в&nbsp;WhatsApp</span><span class="m-only">Перед WhatsApp</span></p>
+      <h2 class="wa-title" id="wa-title">Проверьте список</h2>
+      <p class="wa-desc" id="wa-desc">Сообщение откроется в&nbsp;WhatsApp. Оно не&nbsp;отправится само.</p>
+      <pre class="wa-message" id="wa-message" tabindex="0" aria-label="Текст будущего сообщения"></pre>
+      <div class="wa-actions">
+        <a class="btn btn--dark btn--wide" id="wa-continue" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Продолжить в&nbsp;WhatsApp <span class="arrow" aria-hidden="true"></span></a>
+        <button type="button" class="btn btn--ghost" id="wa-copy">Скопировать текст</button>
+      </div>
+      <p class="wa-status" id="wa-status" role="status" aria-live="polite"></p>
+      <p class="footnote wa-demo"><strong>Демо:</strong> номер кабинета не&nbsp;подключён; WhatsApp предложит выбрать адресата. Открытие WhatsApp — не&nbsp;отправка и&nbsp;не&nbsp;подтверждённая запись.</p>
+    </div>
+  </dialog>
+
+  <!-- Декоративные слои переходов: не получают фокус, не перехватывают нажатия -->
+  <div class="fx" aria-hidden="true">
+    <div class="fx-veil" id="fx-veil">
+      <picture>
+        <source type="image/avif" srcset="assets/img/veil-1400.avif">
+        <img src="assets/img/veil-1400.png" alt="" width="1400" height="933" decoding="async">
+      </picture>
+    </div>
+    <div class="fx-sheet" id="fx-sheet">
+      <div class="fx-sheet-front" id="fx-sheet-front"></div>
+      <div class="fx-sheet-flap" id="fx-sheet-flap"></div>
+    </div>
+    <svg class="fx-line" id="fx-line"><path id="fx-line-path"></path></svg>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
