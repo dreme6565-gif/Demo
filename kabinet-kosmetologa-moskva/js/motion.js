@@ -182,7 +182,7 @@ export function initMotion() {
     el.tile.style.filter = `drop-shadow(0 ${sy.toFixed(1)}px ${sb.toFixed(1)}px rgba(35, 38, 37, ${sa.toFixed(3)}))`;
 
     /* ===== T3 · request → services · перегиб листа ===== */
-    const r3 = mobile ? [0.62, 0.28] : [0.78, 0.2];
+    const r3 = mobile ? [1.0, 0.06] : [0.78, 0.2];   // телефон: ~0.95 экрана, медленнее
     const p3 = prog(s, L.services - r3[0] * vh, L.services - r3[1] * vh);
     state.p3 = p3;
     const on3 = p3 > 0 && p3 < 1;
@@ -200,7 +200,7 @@ export function initMotion() {
     }
 
     /* ===== T4 · services → calculator · линия → контур фигуры ===== */
-    const r4 = mobile ? [0.62, 0.14] : [0.74, 0.06];
+    const r4 = mobile ? [1.0, 0.08] : [0.74, 0.06];
     const p4 = prog(s, L.calc - r4[0] * vh, L.calc - r4[1] * vh);
     state.p4 = p4;
     const on4 = p4 > 0 && p4 < 1;
@@ -236,7 +236,7 @@ export function initMotion() {
     });
 
     /* ===== T5 · calculator → about · от символа к человеку ===== */
-    const r5 = mobile ? [0.46, 0.08] : [0.6, 0.07];
+    const r5 = mobile ? [0.92, 0.05] : [0.6, 0.07];
     let p5 = prog(s, L.about - r5[0] * vh, L.about - r5[1] * vh);
     if (pressing) { frozenT5 ??= state.p5 ?? p5; p5 = frozenT5; }
     state.p5 = p5;
@@ -256,7 +256,7 @@ export function initMotion() {
     }
 
     /* ===== T6 · about → contact · смена света ===== */
-    const r6 = mobile ? [0.72, 0.36] : [0.92, 0.3];
+    const r6 = mobile ? [0.92, 0.1] : [0.92, 0.3];
     const p6 = prog(s, L.contact - r6[0] * vh, L.contact - r6[1] * vh);
     state.p6 = p6;
     const b5 = smooth(0.35, 0.95, p5);
