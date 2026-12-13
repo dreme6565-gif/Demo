@@ -31,7 +31,7 @@
 
   --pad: 64px;
   --max: 1440px;
-  --t1r: 110svh;          /* длина перехода T1 (≈1 экран: ткань идёт спокойнее) */
+  --t1r: 200svh;          /* длина перехода T1: ~2 экрана, ткань идёт медленно */
   --hero-h: max(640px, 100svh);
 
   --h2: clamp(64px, 7.4vw, 112px);
@@ -520,7 +520,7 @@ html.motion .approach { margin-top: calc(-1 * var(--hero-h)); }
 
 /* ================= MOBILE ≤767 ================= */
 @media (max-width: 767px) {
-  :root { --pad: 20px; --h2: clamp(46px, 16.9vw, 66px); --lead: 16px; --text: 15px; --t1r: 125svh; /* T1 на телефоне длиннее — ткань идёт спокойнее */ --hero-h: max(560px, 100svh); }
+  :root { --pad: 20px; --h2: clamp(46px, 16.9vw, 66px); --lead: 16px; --text: 15px; --t1r: 260svh; /* T1 на телефоне ~2.6 экрана: свайп не проскакивает ткань */ --hero-h: max(560px, 100svh); }
   .d-only { display: none; }
   .m-only { display: inline; }
   .eyebrow { font-size: 13px; }

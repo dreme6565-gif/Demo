@@ -64,6 +64,23 @@ export function initMotion() {
     const sw = el.stage.offsetWidth, sh = el.stage.offsetHeight;
     L.stage = { x: fr.x + (fr.w - sw) / 2, y: fr.y + el.stage.offsetTop, w: sw, h: sh };
     L.tile = measureTile(L);
+    L.ranges = measureRanges(L);
+  }
+
+  /**
+   * T3–T6: каждый переход занимает как можно больше прокрутки — до потолка `cap`
+   * экранов, но не раньше конца предыдущего перехода (сцены не накладываются).
+   * Конец каждого перехода привязан к верху следующего блока, как раньше.
+   */
+  function measureRanges({ vh, mobile, services, calc, about, contact, tile }) {
+    const gap = 0.02 * vh;
+    const fit = (end, cap, prevEnd) => [Math.min(end - 0.3 * vh, Math.max(end - cap * vh, prevEnd + gap)), end];
+    const t3 = fit(services - (mobile ? 0.06 : 0.12) * vh, mobile ? 2.0 : 1.8, tile.s1);
+    const t4 = fit(calc - (mobile ? 0.08 : 0.06) * vh, mobile ? 2.0 : 1.8, t3[1]);
+    // T5 гасит фигуру калькулятора: на компьютере не начинаем, пока калькулятор в работе.
+    const t5 = fit(about - (mobile ? 0.05 : 0.04) * vh, mobile ? 1.6 : 0.85, t4[1]);
+    const t6 = fit(contact - (mobile ? 0.1 : 0.2) * vh, mobile ? 2.0 : 1.8, t5[1]);
+    return { t3, t4, t5, t6 };
   }
 
   /** Геометрия полёта: старт — исходное место плитки на стене, финиш — якорь .fold-mark. */
@@ -182,8 +199,7 @@ export function initMotion() {
     el.tile.style.filter = `drop-shadow(0 ${sy.toFixed(1)}px ${sb.toFixed(1)}px rgba(35, 38, 37, ${sa.toFixed(3)}))`;
 
     /* ===== T3 · request → services · перегиб листа ===== */
-    const r3 = mobile ? [1.0, 0.06] : [1.1, 0.12];   // ~1 экран прокрутки: спокойнее
-    const p3 = prog(s, L.services - r3[0] * vh, L.services - r3[1] * vh);
+    const p3 = prog(s, ...L.ranges.t3);
     state.p3 = p3;
     const on3 = p3 > 0 && p3 < 1;
     setVis(el.sheet, on3);
@@ -200,8 +216,7 @@ export function initMotion() {
     }
 
     /* ===== T4 · services → calculator · линия → контур фигуры ===== */
-    const r4 = mobile ? [1.0, 0.08] : [1.05, 0.06];
-    const p4 = prog(s, L.calc - r4[0] * vh, L.calc - r4[1] * vh);
+    const p4 = prog(s, ...L.ranges.t4);
     state.p4 = p4;
     const on4 = p4 > 0 && p4 < 1;
     setVis(el.line, on4);
@@ -236,8 +251,7 @@ export function initMotion() {
     });
 
     /* ===== T5 · calculator → about · от символа к человеку ===== */
-    const r5 = mobile ? [0.92, 0.05] : [0.85, 0.04];
-    let p5 = prog(s, L.about - r5[0] * vh, L.about - r5[1] * vh);
+    let p5 = prog(s, ...L.ranges.t5);
     if (pressing) { frozenT5 ??= state.p5 ?? p5; p5 = frozenT5; }
     state.p5 = p5;
     const reveal = smooth(0.3, 0.68, p4);
@@ -256,8 +270,7 @@ export function initMotion() {
     }
 
     /* ===== T6 · about → contact · смена света ===== */
-    const r6 = mobile ? [0.92, 0.1] : [1.05, 0.2];
-    const p6 = prog(s, L.contact - r6[0] * vh, L.contact - r6[1] * vh);
+    const p6 = prog(s, ...L.ranges.t6);
     state.p6 = p6;
     const b5 = smooth(0.35, 0.95, p5);
     if (p6 > 0) {
