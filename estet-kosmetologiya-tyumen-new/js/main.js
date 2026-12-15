@@ -187,8 +187,25 @@
     r.querySelector('.row-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
     render(sumEl);
   }
-  rows.forEach(function (r) { r.querySelector('.row-btn').addEventListener('click', function () { toggle(r.getAttribute('data-id')); }); });
+  function bindRows() {
+    rows = $$('.row');
+    rows.forEach(function (r) {
+      if (r._bound) return; r._bound = true;
+      r.querySelector('.row-btn').addEventListener('click', function () { toggle(r.getAttribute('data-id')); });
+    });
+  }
+  bindRows();
   render();
+  /* прайс обновился из таблицы: подхватываем новые строки и пересчитываем выбранное */
+  d.addEventListener('prices:updated', function () {
+    bindRows();
+    order.slice().forEach(function (id) {
+      var r = rows.filter(function (x) { return x.getAttribute('data-id') === id; })[0];
+      if (!r || r.hidden) { delete chosen[id]; order.splice(order.indexOf(id), 1); if (r) { r.classList.remove('on'); r.querySelector('.row-btn').setAttribute('aria-pressed', 'false'); } }
+      else chosen[id] = data(r);
+    });
+    render();
+  });
 
   function programText() {
     var t = tally();
