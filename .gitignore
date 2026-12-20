@@ -1,0 +1,12 @@
+dist/
+node_modules/
+.DS_Store
+.env
+.env.*
+*.log
+docs/
+design/
+public/images/catalog/*.jpg
+*.zip
+Руководство.html
+TODO.md
