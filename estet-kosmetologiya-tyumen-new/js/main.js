@@ -1,4 +1,4 @@
-/* Кабинет эстетической косметологии — поведение страницы. Без внешних скриптов, без cookie и localStorage. */
+/* Сайт Ирины — поведение страницы. Данные заявок не сохраняются. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
@@ -120,7 +120,7 @@
       var act = 0;
       layers.forEach(function (l, idx) { if (l.getBoundingClientRect().top < h * 0.5) act = idx; });
       gItems.forEach(function (li, idx) { li.classList.toggle('act', idx === act); });
-      if (gLabel) gLabel.textContent = '0' + (act + 1) + ' · ' + (layers[act].getAttribute('data-name') || '');
+      if (gLabel) gLabel.textContent = layers[act].getAttribute('data-name') || '';
     }
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
@@ -241,6 +241,12 @@
 
   /* ---- форма записи ---- */
   var form = $('#form'), err = $('#form-err');
+  d.addEventListener('click', function (e) {
+    var link = e.target.closest('[data-interest]');
+    if (!link || !form) return;
+    form.elements.interest.value = link.getAttribute('data-interest') === 'care' ? 'care' : 'training';
+    form.elements.course.value = link.getAttribute('data-course') || '';
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = form.elements.name.value.trim(), phone = form.elements.phone.value.trim(), digits = phone.replace(/\D/g, '');
@@ -249,8 +255,10 @@
     if (digits.length < 10 || digits.length > 12) { err.textContent = 'Проверьте номер телефона.'; form.elements.phone.focus(); return; }
     if (!form.elements.adult.checked) { err.textContent = 'Запись доступна с 18 лет — отметьте подтверждение.'; form.elements.adult.focus(); return; }
     if (!form.elements.consent.checked) { err.textContent = 'Нужно согласие на обработку персональных данных.'; form.elements.consent.focus(); return; }
-    var p = programText(), cm = form.elements.comment.value.trim();
-    sendTg('Здравствуйте! Меня зовут ' + name + ', телефон ' + phone + '.\nХочу записаться на приём.' + (p ? '\nПрограмма:\n' + p : '') + (cm ? '\nКомментарий: ' + cm : ''));
+    var interest = form.elements.interest.value, course = form.elements.course.value.trim();
+    var p = interest === 'care' ? programText() : '', cm = form.elements.comment.value.trim();
+    var request = interest === 'care' ? 'Хочу записаться на косметологическую процедуру.' : 'Хочу записаться на обучение массажу лица.';
+    sendTg('Здравствуйте! Меня зовут ' + name + ', телефон ' + phone + '.\n' + request + (course && interest === 'training' ? '\nКурс: ' + course : '') + (p ? '\nПрограмма:\n' + p : '') + (cm ? '\nКомментарий: ' + cm : ''));
     form.reset();
   });
 })();

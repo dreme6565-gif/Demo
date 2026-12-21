@@ -1,10 +1,10 @@
-/* Прайс из Google Таблицы (опубликована как CSV).
-   Порядок: 1) цены из кода страницы -> 2) цены, сохранённые в браузере с прошлого визита -> 3) свежие цены из таблицы.
-   Если таблица недоступна и свежих цен нет, показываем пометку «цены ориентировочные». */
+/* Прайс: встроенные строки HTML -> локальный снимок CSV -> кеш браузера -> Google-таблица.
+   Если Google недоступен, посетитель видит последние доступные цены с пометкой. */
 (function () {
   'use strict';
   /* ВСТАВИТЬ ссылку из «Файл → Поделиться → Опубликовать в интернете» (лист «Процедуры», формат CSV) */
   var CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTVFOfQaK472KOC2qyxie2smr6aFxa-4dn3DCMVE2BOeQYomG_bgtfCT1Bc1uAMjjRBwViq2g5e8U8h/pub?gid=0&single=true&output=csv';
+  var SNAPSHOT_URL = 'data/prices.csv';
   var KEY = 'price-sheet-v1', MAX_AGE = 30 * 864e5, TIMEOUT = 8000;
   var d = document, rowsData = null, fresh = false;
 
@@ -144,12 +144,18 @@
         apply(o);
         warn(false);
       })
-      .catch(function () { clearTimeout(timer); warn(!rowsData); });
+      .catch(function () { clearTimeout(timer); warn(true); });
   }
 
   function start() {
     if (!CSV_URL) return;
-    load(function () { if (rowsData) apply(rowsData); fetchFresh(); });
+    load(function () {
+      fetch(SNAPSHOT_URL, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (csv) { var snapshot = toObjects(csv); if (snapshot && snapshot.items.length) apply(snapshot); })
+        .catch(function () {})
+        .then(function () { if (rowsData) apply(rowsData); fetchFresh(); });
+    });
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
