@@ -146,13 +146,13 @@ function audit() {
           if (!value || typeof value !== 'object') fail(file, 'JSON-LD должен быть объектом или массивом');
         } catch (e) { fail(file, 'ошибка JSON-LD — ' + e.message); }
       }
-      for (const key of ['href', 'src', 'poster']) {
+      for (const key of ['href', 'src', 'poster', 'data-hover-src', 'data-full-src']) {
         if (!(key in a)) continue;
         const raw = a[key].trim();
         if (!raw) { fail(file, 'пустой ' + name + '[' + key + ']'); continue; }
         links.push({ file, page, raw });
       }
-      for (const set of [a.srcset, a.imagesrcset]) {
+      for (const set of [a.srcset, a.imagesrcset, a['data-hover-srcset'], a['data-full-srcset'], a['data-avif-srcset']]) {
         if (!set || /data:/i.test(set)) continue;
         for (const item of set.split(',')) {
           const raw = item.trim().split(/\s+/)[0];

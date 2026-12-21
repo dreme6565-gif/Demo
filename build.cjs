@@ -1,6 +1,7 @@
 'use strict'
 const fs = require('node:fs'),
-  path = require('node:path')
+  path = require('node:path'),
+  { createHash } = require('node:crypto')
 process.chdir(__dirname)
 const json = (file) => JSON.parse(fs.readFileSync('data/' + file + '.json', 'utf8')),
   site = json('site'),
@@ -46,6 +47,9 @@ const priceProducts = specials.map(([id, name, sheet, tiers]) => {
     id,
     name,
     sheet,
+    preview: fs.existsSync(`public/images/price/${id}-thumb.webp`)
+      ? `images/price/${id}-thumb.webp`
+      : undefined,
     tiers,
     price: tiers[0][1],
     from: !!tiers[0][2] || tiers.length > 1,
@@ -82,14 +86,18 @@ const out = 'dist',
   abs = (p) => new URL(p, base).href
 fs.rmSync(out, { force: true, recursive: true })
 fs.cpSync('public', out, { recursive: true, filter: (f) => !/\.(jpg|png)$|\.DS_Store$/.test(f) })
-fs.writeFileSync(
-  dest('style.css'),
+const stylesheet =
   (
     fs.readFileSync('public/fonts/fonts.css', 'utf8').replaceAll('url(', 'url(fonts/') +
     '\n' +
     fs.readFileSync('public/style.css', 'utf8')
-  ).replace(/\s+/g, ' '),
-)
+  )
+    .replace(/\s+/g, ' ')
+    .trim() + '\n'
+fs.writeFileSync(dest('style.css'), stylesheet)
+const revision = (contents) => createHash('sha256').update(contents).digest('hex').slice(0, 10)
+const cssRevision = revision(stylesheet)
+const jsRevision = revision(fs.readFileSync(dest('app.js')))
 const e = (s) =>
     String(s ?? '').replace(
       /[<>"'&]/g,
@@ -184,8 +192,43 @@ const icons = {
 }
 const icon = (name, size = 21) =>
   `<svg aria-hidden="true" class="i i-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`
-const pic = (name, alt, cl = '', fast = false) =>
-  `<img class="${cl}" src="@@images/catalog/${name}.webp" srcset="@@images/catalog/${name}-sm.webp 580w, @@images/catalog/${name}.webp 1024w" sizes="${cl === 'large' ? '(max-width:760px) 100vw, 52vw' : '(max-width:600px) 50vw, (max-width:950px) 33vw, 26vw'}" width="640" height="640" alt="${e(alt)}" ${fast ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+const imagePath = (name, variant = '') => '@@images/catalog/' + name + variant
+const hasImage = (name, variant) => fs.existsSync('public/images/catalog/' + name + variant)
+const fullWidth = (name) => {
+  if (name.startsWith('flowers-16-') || name === 'flowers-20' || name === 'roses-mini-5') return 768
+  if (name === 'sheep' || name === 'fir-friends') return 1150
+  return 1024
+}
+const webpSet = (name) =>
+  `${imagePath(name, '-sm.webp')} 580w, ${imagePath(name, '.webp')} ${fullWidth(name)}w`
+const avifSet = (name) =>
+  hasImage(name, '.avif')
+    ? `${imagePath(name, '-380.avif')} 380w, ${imagePath(name, '-600.avif')} 600w, ${imagePath(name, '.avif')} ${fullWidth(name)}w`
+    : ''
+const cardSizes = '(max-width:760px) 44vw, (max-width:980px) 30vw, (max-width:1700px) 21vw, 355px'
+const largeSizes = '(max-width:760px) 90vw, (max-width:1750px) 48vw, 715px'
+const pic = (name, alt, cl = '', fast = false, sizes = cl === 'large' ? largeSizes : cardSizes) => {
+  const sources = avifSet(name)
+  const img = `<img class="${cl}" src="${imagePath(name, '.webp')}" srcset="${webpSet(name)}" sizes="${sizes}" width="640" height="640" alt="${e(alt)}" ${fast ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+  return sources
+    ? `<picture><source type="image/avif" srcset="${sources}" sizes="${sizes}">${img}</picture>`
+    : img
+}
+const thumb = (name, alt, index) => {
+  const source = hasImage(name, '-thumb.webp') ? '-thumb.webp' : '-sm.webp'
+  return `<button aria-label="Фото ${index + 1}" aria-pressed="${index === 0}" data-pic="${index}" data-full-src="${imagePath(name, '.webp')}" data-full-srcset="${webpSet(name)}" ${avifSet(name) ? `data-avif-srcset="${avifSet(name)}"` : ''}><img src="${imagePath(name, source)}" width="180" height="180" alt="${e(alt)}" loading="lazy" decoding="async"></button>`
+}
+const mobileHero = '@@images/peonies-570.avif 570w, @@images/peonies-820.avif 820w'
+const desktopHero = '@@images/peonies-1440.avif 1440w, @@images/peonies-1942.avif 1942w'
+const heroPreload = [
+  ['(max-width:760px)', mobileHero],
+  ['(min-width:761px)', desktopHero],
+]
+  .map(
+    ([media, set]) =>
+      `<link rel="preload" media="${media}" as="image" type="image/avif" imagesrcset="${set}" imagesizes="100vw" fetchpriority="high">`,
+  )
+  .join('')
 const brand = `<a href="@@" class="brand"><img src="@@fox.svg" alt="" width="68" height="68"><span>Татьяна Дубровская<small>Зефирная мастерская</small></span></a>`
 const btn = (to, title, kind = 'primary', sym = 'arr') =>
   `<a href="@@${to}" class="btn ${kind}">${title}${sym ? icon(sym) : ''}</a>`
@@ -197,15 +240,12 @@ const fav = (p, cls = '') =>
   `<button type="button" class="round favorite ${cls}" data-fav="${p.id}" aria-pressed="false" aria-label="В избранное — ${e(p.name)}">${icon('heart', 22)}</button>`
 const cardPhoto = (p, fast) =>
   p.sheet
-    ? `<span class="sheet-window crop-${p.crop}"><img width="460" height="768" src="@@images/price/${p.sheet}.webp" alt="${e(p.alt)}" loading="lazy"></span>`
+    ? p.preview
+      ? `<img class="price-preview" src="@@${p.preview}" width="125" height="145" alt="${e(p.alt)}" loading="lazy" decoding="async">`
+      : `<span class="sheet-window crop-${p.crop}"><img width="460" height="768" src="@@images/price/${p.sheet}.webp" alt="${e(p.alt)}" loading="lazy"></span>`
     : pic(p.pics[0], p.alt, '', fast) +
       (p.pics[1]
-        ? pic(p.pics[1], '', 'alternate')
-            .replace(
-              '<img ',
-              '<picture><source media="(hover:none), (max-width:760px)" srcset="@@fox.svg"><img ',
-            )
-            .concat('</picture>')
+        ? `<img class="alternate" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hover-src="${imagePath(p.pics[1], '.webp')}" data-hover-srcset="${webpSet(p.pics[1])}" sizes="${cardSizes}" alt="" aria-hidden="true" width="640" height="640" decoding="async">`
         : '')
 const card = (p, fast = false) =>
   `<article class="card" data-id="${p.id}" data-type="${p.category}" data-price="${p.price}"><a class="image" href="@@${p.url}" aria-label="${e(p.name)}">${cardPhoto(p, fast)}</a>${fav(p)}<div class="meta">${e(p.size)}</div><h3><a href="@@${p.url}">${e(p.name)}</a></h3><div class="price-row"><b>${p.from ? 'от ' : ''}${money(p.price)}</b><button data-order="${p.id}">Заказать${icon('up', 16)}</button></div></article>`
@@ -246,19 +286,22 @@ const order = `<dialog id="order" aria-labelledby="order-title">${close}<span cl
 const footer = `<footer><div class="wrap"><div class="footer-top"><div>${brand}<p>Москва · Отправка по России</p></div><nav>${links.slice(0, 3).join('')}<a href="@@podbor/">Подобрать подарок</a></nav><nav>${links.slice(3).join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@ceny/">Все цены</a></nav><div><a class="tel" data-channel="phone" href="${phone}">${site.phone}</a><div class="socials"><a href="${site.vkPage}" target="_blank" rel="noopener">ВКонтакте</a><a href="${site.maxChannel}" target="_blank" rel="noopener">Канал MAX</a></div></div></div><div class="fine"><span>© Татьяна Дубровская, 2026</span><a href="@@terms/">Условия заказа</a><a href="@@privacy/">Персональные данные</a>${production && site.metrika ? '<button data-cookies>Настройки аналитики</button>' : ''}</div></div></footer>`
 const config = {
   siteBase: base.href,
-  products: catalog.map(({ id, name, price, pics, url, category, tags, sheet, from, crop, alt }) => ({
-    id,
-    name,
-    price,
-    img: pics?.[0],
-    sheet,
-    from,
-    crop,
-    alt,
-    url,
-    category,
-    tags,
-  })),
+  products: catalog.map(
+    ({ id, name, price, pics, url, category, tags, sheet, from, crop, alt, preview }) => ({
+      id,
+      name,
+      price,
+      img: pics?.[0],
+      preview,
+      sheet,
+      from,
+      crop,
+      alt,
+      url,
+      category,
+      tags,
+    }),
+  ),
   counter: production && site.metrika,
   telegram: site.telegram,
   wa: site.whatsapp,
@@ -294,7 +337,7 @@ function page(url, title, description, content, options = {}) {
       })
     : ''
   let html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${hidden ? 'noindex, nofollow' : 'index, follow'}"><meta name="theme-color" content="#fffbf7"><link rel="canonical" href="${address}"><link rel="icon" href="@@fox.svg" type="image/svg+xml"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="${options.article ? 'article' : 'website'}"><meta property="og:url" content="${address}"><meta property="og:image" content="${share}">${production && site.webmaster ? `<meta name="yandex-verification" content="${e(site.webmaster)}">` : ''}
-<link rel="preload" href="@@fonts/cormorant-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="@@style.css">${url ? '' : '<link rel="preload" href="@@images/peonies-wide.webp" as="image" media="(min-width:761px)" fetchpriority="high"><link rel="preload" media="(max-width:760px)" as="image" type="image/avif" imagesrcset="@@images/peonies-570.avif 570w, @@images/peonies-820.avif 820w" imagesizes="100vw" fetchpriority="high">'}${schema(org)}${crumbs}${options.schema ? schema(options.schema) : ''}</head><body data-root="@@" data-page="${options.page || ''}" data-product="${options.product || ''}">${header}<main id="main">${content}</main>${footer}${mobile}${order}<div class="toast" role="status"></div><script type="application/json" id="app-data">${js(config)}</script><script defer src="@@app.js"></script></body></html>`
+<link rel="preload" href="@@fonts/cormorant-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@fonts/manrope-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="@@style.css?v=${cssRevision}">${url ? '' : heroPreload}${schema(org)}${crumbs}${options.schema ? schema(options.schema) : ''}</head><body data-root="@@" data-page="${options.page || ''}" data-product="${options.product || ''}">${header}<main id="main">${content}</main>${footer}${mobile}${order}<div class="toast" role="status"></div><script type="application/json" id="app-data">${js(config)}</script><script defer src="@@app.js?v=${jsRevision}"></script></body></html>`
   let file = dest(url.endsWith('.html') ? url : url + 'index.html')
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, html.replaceAll('@@', root))
@@ -302,7 +345,7 @@ function page(url, title, description, content, options = {}) {
 }
 
 const about = `<section class="wrap story section"><div class="arch">${pic('peonies-2', 'Пионы из зефира и зелёные бутоны крупным планом', 'large')}</div><div><span class="over">О мастере</span><h2>Меня зовут <em>Татьяна</em></h2><p>Я делаю зефирные цветы в Москве. Собираю пионы, розы и тюльпаны лепесток за лепестком, вручную, без форм.</p><p>Можно начать с любимого оттенка или с фотографии букета, который когда-то подарили дорогому вам человеку. Вместе подберём цветы и оформление.</p>${btn('o-masterskoi/', 'О мастерской', 'secondary')}</div></section>`
-const pickPromo = `<section class="promo"><div class="wrap"><div><span class="over">Подбор подарка</span><h2>Кому выбираете <em>подарок?</em></h2><p>Ответьте на три вопроса. Покажу подходящие работы с учётом повода и бюджета.</p>${btn('podbor/', 'Подобрать подарок')}</div>${pic('tulips-mini', 'Персиковые и голубые тюльпаны в двух коробочках', 'large')}</div></section>`
+const pickPromo = `<section class="promo"><div class="wrap"><div><span class="over">Подбор подарка</span><h2>Кому выбираете <em>подарок?</em></h2><p>Ответьте на три вопроса. Покажу подходящие работы с учётом повода и бюджета.</p>${btn('podbor/', 'Подобрать подарок')}</div>${pic('tulips-mini', 'Персиковые и голубые тюльпаны в двух коробочках', 'large', false, '(max-width:760px) 100vw, 49vw')}</div></section>`
 const steps = `<section class="wrap section"><div class="section-head"><h2>Как заказать</h2><a href="@@kak-zakazat/" class="inline">Доставка и оплата ${icon('arr')}</a></div><div class="steps">${[
   ['Выберите подарок', 'Посмотрите каталог или подберите подарок по поводу и бюджету.'],
   [
@@ -350,7 +393,7 @@ page(
   '',
   'Зефирные букеты в Москве — мастерская Татьяны Дубровской',
   'Съедобные цветы из зефира ручной работы в Москве. Выберите букет или коробку по фото и цене, обсудите цвет и доставку напрямую с Татьяной.',
-  `<section class="hero"><picture><source type="image/avif" media="(max-width:760px)" srcset="@@images/peonies-570.avif 570w, @@images/peonies-820.avif 820w" sizes="100vw"><source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw"><img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high"></picture><div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="@@podbor/">${icon('gift', 20)} Подобрать подарок</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
+  `<section class="hero"><picture><source type="image/avif" media="(max-width:760px)" srcset="${mobileHero}" sizes="100vw"><source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw"><source type="image/avif" media="(min-width:761px)" srcset="${desktopHero}" sizes="100vw"><img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high"></picture><div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="@@podbor/">${icon('gift', 20)} Подобрать подарок</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
 ${more('Витрина подарков', products.slice(0, 4))}${pickPromo}<section class="wrap for section">${ribbon(1)}<span class="over">Коллекции</span><h2>По какому поводу?</h2>${gifts}${ribbon(2)}</section>${about}${steps}<section class="wrap section"><div class="section-head"><h2>Блог мастерской</h2><a class="inline" href="@@blog/">Все статьи ${icon('arr')}</a></div>${blogGrid}</section>${faq}`,
   { page: 'home' },
 )
@@ -436,7 +479,7 @@ for (let p of products) {
         ...(p.availability ? { availability: 'https://schema.org/' + p.availability } : {}),
       },
     }
-  const details = `<section class="wrap inside detail">${crumb(p.name, section)}<div class="product"><div class="gallery"><button class="main-photo" aria-label="Увеличить фотографию">${pic(p.pics[0], p.alt, 'large', true)}<span>${icon('zoom', 22)}</span></button><div class="thumbs">${p.pics.map((n, i) => `<button aria-label="Фото ${i + 1}" aria-pressed="${i === 0}" data-pic="${i}">${pic(n, p.alt + ' — фото ' + (i + 1))}</button>`).join('')}</div></div>
+  const details = `<section class="wrap inside detail">${crumb(p.name, section)}<div class="product"><div class="gallery"><button class="main-photo" aria-label="Увеличить фотографию">${pic(p.pics[0], p.alt, 'large', true)}<span>${icon('zoom', 22)}</span></button><div class="thumbs">${p.pics.map((n, i) => thumb(n, p.alt + ' — фото ' + (i + 1), i)).join('')}</div></div>
 <div class="info"><span class="over">${e(p.category)}</span><h1>${e(p.name)}</h1><strong class="big-price">${money(p.price)}</strong><p>${e(p.lead)}</p><ul class="facts">${[
     p.size,
     p.extra,
@@ -452,7 +495,7 @@ ${disclosure(
   'Оформление и варианты',
   priceDetails + (p.id === 'greenhouse' ? variantButtons('Оранжерея', greenhouseSizes) : ''),
 )}${disclosure('Доставка и оплата', `<p>По Москве ориентир — 700 ₽. За МКАД и по России — по тарифам перевозчика. Дату, способ оплаты и общую сумму обсудим в чате.</p><a class="inline" href="@@kak-zakazat/">Узнать подробнее ${icon('arr', 17)}</a>`)}</div></div><div class="prose product-text"><h2>Об изделии</h2>${p.body.map((t) => `<p>${e(t)}</p>`).join('')}<a class="inline" href="@@blog/${p.category === 'Букеты' ? 'buket-ili-korobka' : 'kak-vybrat-podarok'}/">Как выбрать подарок ${icon('arr', 17)}</a></div></section>
-<dialog id="lightbox" aria-label="Фотографии изделия">${close}<button class="round prev" aria-label="Предыдущее фото">${icon('left')}</button><img loading="lazy" src="@@images/catalog/${p.pics[0]}.webp" width="900" height="900" alt="${e(p.alt)}"><button class="round next" aria-label="Следующее фото">${icon('arr')}</button><span class="position"></span></dialog><div class="sticky-buy"><b>${money(p.price)}</b>${contactBtn('Заказать', 'primary', p.id)}</div>`
+<dialog id="lightbox" aria-label="Фотографии изделия">${close}<button class="round prev" aria-label="Предыдущее фото">${icon('left')}</button><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="900" height="900" alt="${e(p.alt)}"><button class="round next" aria-label="Следующее фото">${icon('arr')}</button><span class="position"></span></dialog><div class="sticky-buy"><b>${money(p.price)}</b>${contactBtn('Заказать', 'primary', p.id)}</div>`
   let similar = products
     .filter((q) => q !== p)
     .sort(
