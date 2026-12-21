@@ -93,11 +93,23 @@
     });
   }
 
+  function panelData() {
+    return window.IrinaPanel ? window.IrinaPanel.ready.catch(function () { return null; }) : Promise.resolve(null);
+  }
+
   function start() {
-    readJSON('data/courses.json', { courses: courseFallback }).then(function (data) {
-      renderCourses(data && data.courses || courseFallback);
+    panelData().then(function (pd) {
+      var fromPanel = pd && window.IrinaPanel.courses(pd);
+      if (fromPanel) { renderCourses(fromPanel); return; }
+      return readJSON('data/courses.json', { courses: courseFallback }).then(function (data) {
+        renderCourses(data && data.courses || courseFallback);
+      });
     });
-    readJSON('portfolio/manifest.json', { items: [] }).then(function (data) {
+    panelData().then(function (pd) {
+      var fromPanel = pd && window.IrinaPanel.portfolio(pd);
+      if (fromPanel) return { items: fromPanel };
+      return readJSON('portfolio/manifest.json', { items: [] });
+    }).then(function (data) {
       var items = data && data.items || [];
       renderPortfolio(items, 'procedures');
       Array.prototype.forEach.call(d.querySelectorAll('.portfolio-tab'), function (tab) {
