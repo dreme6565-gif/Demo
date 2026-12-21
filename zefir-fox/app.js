@@ -139,9 +139,10 @@ function openOrder(button) {
   block.hidden = !p
   if (p) {
     const thumb = $('.order-thumb', block)
-    thumb.className = 'order-thumb' + (p.sheet ? ' sheet-window crop-' + p.crop : '')
+    thumb.className = 'order-thumb' + (p.sheet && !p.preview ? ' sheet-window crop-' + p.crop : '')
     $('img', thumb).src =
-      root + (p.sheet ? 'images/price/' + p.sheet + '.webp' : 'images/catalog/' + p.img + '-sm.webp')
+      root +
+      (p.preview || (p.sheet ? 'images/price/' + p.sheet + '.webp' : 'images/catalog/' + p.img + '-sm.webp'))
     $('h3', block).textContent = p.name
     const price = (p.from ? 'от ' : '') + fmt(p.price)
     $('b', block).textContent = price
@@ -192,6 +193,22 @@ $('[data-copy]').onclick = async () => {
   $('[data-copy] span').textContent = ok ? 'Текст скопирован' : 'Текст выделен — скопируйте вручную'
   if (ok) metric('copy_order', orderId)
 }
+if (matchMedia('(hover: hover) and (min-width: 761px)').matches) {
+  for (const alternate of all('[data-hover-src]')) {
+    alternate.closest('.image').addEventListener(
+      'pointerenter',
+      () => {
+        alternate.srcset = alternate.dataset.hoverSrcset
+        alternate.src = alternate.dataset.hoverSrc
+        alternate
+          .decode()
+          .then(() => alternate.classList.add('ready'))
+          .catch(() => {})
+      },
+      { once: true },
+    )
+  }
+}
 if (page === 'catalog') {
   const chips = all('[data-cat]'),
     search = $('input[type=search]'),
@@ -237,6 +254,7 @@ if (page === 'catalog') {
 }
 if (page === 'product' && $('.gallery')) {
   const large = $('.main-photo img'),
+    largeSource = $('.main-photo source[type="image/avif"]'),
     thumbs = all('[data-pic]'),
     box = $('#lightbox'),
     photo = $('img', box)
@@ -244,12 +262,20 @@ if (page === 'product' && $('.gallery')) {
   function show(i) {
     index = (i + thumbs.length) % thumbs.length
     thumbs.forEach((b, k) => b.setAttribute('aria-pressed', String(k === index)))
-    const im = $('img', thumbs[index])
-    large.srcset = im.srcset
-    large.src = im.src
+    const button = thumbs[index]
+    const im = $('img', button)
+    const fullSrc = button.dataset.fullSrc || im.src
+    if (largeSource) {
+      if (button.dataset.avifSrcset) largeSource.srcset = button.dataset.avifSrcset
+      else largeSource.removeAttribute('srcset')
+    }
+    large.srcset = button.dataset.fullSrcset || im.srcset
+    large.src = fullSrc
     large.alt = im.alt
-    photo.src = im.src
-    photo.alt = im.alt
+    if (box.open) {
+      photo.src = fullSrc
+      photo.alt = im.alt
+    }
     $('.position', box).textContent = index + 1 + ' / ' + thumbs.length
   }
   if (thumbs.length === 1) {
@@ -258,8 +284,8 @@ if (page === 'product' && $('.gallery')) {
   }
   thumbs.forEach((b, k) => (b.onclick = () => show(k)))
   $('.main-photo').onclick = () => {
-    show(index)
     box.showModal()
+    show(index)
   }
   $('.prev', box).onclick = () => show(index - 1)
   $('.next', box).onclick = () => show(index + 1)
