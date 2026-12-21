@@ -1,3 +1,156 @@
 {
-  "items": []
+ "items": [
+  {
+   "src": "portfolio/p01.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1179,
+   "h": 1172
+  },
+  {
+   "src": "portfolio/p02.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/p03.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1155,
+   "h": 1124
+  },
+  {
+   "src": "portfolio/p04.webp",
+   "alt": "Подборка до-после",
+   "title": "Подборка до-после",
+   "category": "procedures",
+   "w": 622,
+   "h": 780
+  },
+  {
+   "src": "portfolio/p05.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/p06.webp",
+   "alt": "Работа с пигментацией",
+   "title": "Работа с пигментацией",
+   "category": "procedures",
+   "w": 642,
+   "h": 596
+  },
+  {
+   "src": "portfolio/p07.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1179,
+   "h": 1176
+  },
+  {
+   "src": "portfolio/p08.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1012,
+   "h": 1186
+  },
+  {
+   "src": "portfolio/p09.webp",
+   "alt": "Мезотерапия волосистой части головы",
+   "title": "Мезотерапия волосистой части головы",
+   "category": "procedures",
+   "w": 648,
+   "h": 646
+  },
+  {
+   "src": "portfolio/p10.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1280,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/p11.webp",
+   "alt": "Массаж лица",
+   "title": "Массаж лица",
+   "category": "procedures",
+   "w": 650,
+   "h": 650
+  },
+  {
+   "src": "portfolio/p12.webp",
+   "alt": "До и после",
+   "title": "",
+   "category": "procedures",
+   "w": 1022,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/p13.webp",
+   "alt": "SMAS-лифтинг",
+   "title": "SMAS-лифтинг",
+   "category": "procedures",
+   "w": 672,
+   "h": 606
+  },
+  {
+   "src": "portfolio/t01.webp",
+   "alt": "Занятие по массажу лица",
+   "title": "Занятие по массажу лица",
+   "category": "training",
+   "w": 868,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/t02.webp",
+   "alt": "Занятие по массажу лица",
+   "title": "Занятие по массажу лица",
+   "category": "training",
+   "w": 868,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/t03.webp",
+   "alt": "Выдача сертификата",
+   "title": "Выдача сертификата",
+   "category": "training",
+   "w": 860,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/t04.webp",
+   "alt": "Занятие по массажу лица",
+   "title": "Занятие по массажу лица",
+   "category": "training",
+   "w": 700,
+   "h": 1280
+  },
+  {
+   "src": "portfolio/t05.webp",
+   "alt": "Занятие по массажу лица",
+   "title": "Занятие по массажу лица",
+   "category": "training",
+   "w": 590,
+   "h": 1044
+  },
+  {
+   "src": "portfolio/t06.webp",
+   "alt": "Занятие по массажу лица",
+   "title": "Занятие по массажу лица",
+   "category": "training",
+   "w": 590,
+   "h": 1044
+  }
+ ]
 }

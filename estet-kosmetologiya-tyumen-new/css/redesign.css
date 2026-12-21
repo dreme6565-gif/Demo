@@ -60,9 +60,10 @@
 .portfolio-tab::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--wine);transform:scaleX(0);transition:transform .3s var(--ease)}
 .portfolio-tab.active{color:var(--wine)}
 .portfolio-tab.active::after{transform:scaleX(1)}
-.portfolio-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.portfolio-item{margin:0;min-width:0;overflow:hidden;border-radius:20px;background:#E7D7CD;position:relative}
-.portfolio-item img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .7s var(--ease)}
+.portfolio-gallery{display:block;column-count:3;column-gap:16px}
+.portfolio-item{margin:0 0 16px;min-width:0;overflow:hidden;border-radius:20px;background:#E7D7CD;position:relative;break-inside:avoid}
+.portfolio-empty{column-span:all}
+.portfolio-item img{display:block;width:100%;height:auto;transition:transform .7s var(--ease)}
 .portfolio-item:hover img{transform:scale(1.045)}
 .portfolio-item figcaption{padding:14px 18px;font-size:14px;font-weight:600}
 .portfolio-empty{grid-column:1/-1;min-height:335px;border:1px solid rgba(91,46,58,.14);border-radius:24px;display:grid;grid-template-columns:.75fr 1.25fr;align-items:center;background:linear-gradient(120deg,#E8D8CF,#F6EEE9 60%);overflow:hidden}
@@ -97,7 +98,7 @@
   .education-head,.portfolio-head{margin-bottom:26px}
   .course-details{grid-template-columns:1fr 1fr;gap:18px}
   .education-bottom{align-items:flex-start;flex-direction:column}
-  .portfolio-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portfolio-gallery{column-count:2}
   .portfolio-empty{grid-template-columns:1fr}
   .portfolio-empty-art{min-height:220px;max-height:220px}
   .portfolio-empty-art span{font-size:125px}
@@ -107,7 +108,7 @@
 }
 @media(max-width:420px){
   .course-details{grid-template-columns:1fr}
-  .portfolio-gallery{grid-template-columns:1fr}
+  .portfolio-gallery{column-count:1}
   .direction-actions{align-items:flex-start;flex-direction:column;gap:4px}
 }
 @media(prefers-reduced-motion:reduce){.direction-card,.portfolio-item img,.direction-training::after{transition:none!important}}

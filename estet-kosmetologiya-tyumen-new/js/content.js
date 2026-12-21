@@ -85,6 +85,7 @@
       var img = el('img');
       img.src = item.src;
       img.alt = item.alt || item.title || 'Работа Ирины';
+      if (item.w && item.h) { img.width = item.w; img.height = item.h; }
       img.loading = 'lazy';
       img.decoding = 'async';
       figure.appendChild(img);
@@ -107,7 +108,7 @@
     });
     panelData().then(function (pd) {
       var fromPanel = pd && window.IrinaPanel.portfolio(pd);
-      if (fromPanel) return { items: fromPanel };
+      if (fromPanel && fromPanel.length) return { items: fromPanel };
       return readJSON('portfolio/manifest.json', { items: [] });
     }).then(function (data) {
       var items = data && data.items || [];
