@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcf8f6">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Кабинет косметолога Миланы в Измайлове: направления ухода, часы приёма и контакты. Москва, Измайловский проезд, 5а.">
+  <title>Милана · Косметология в Измайлове</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="preload" href="./assets/fonts/Manrope-regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/catalog.js"></script>
+  <script defer src="./assets/site.js"></script>
+  <script defer src="./assets/sculpture.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="masthead">
+    <a class="brand" href="#main" aria-label="Милана, в начало"><img src="./assets/mark.svg" alt="" width="34" height="34"><span>Милана<small>косметология</small></span></a>
+    <nav aria-label="Разделы сайта"><a href="#services">Процедуры</a><a href="#contact">Как добраться</a></nav>
+    <a class="pill nav-cta" href="https://t.me/milana_cosmo" target="_blank" rel="noopener noreferrer">Запись <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <picture class="hero-picture">
+        <source media="(max-width: 700px)" srcset="./assets/hero-pearl-mobile.webp">
+        <img src="./assets/hero-pearl.webp" width="1536" height="1024" alt="" fetchpriority="high">
+      </picture>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="hero-caption"><span class="brow"><span class="spark" aria-hidden="true">✦</span> Москва · Измайлово</span><span class="brow badge">Демо для согласования</span></div>
+      <div class="hero-title">
+        <p class="brow">Кабинет косметолога</p>
+        <h1 id="headline">Милана<span>.</span></h1>
+        <p class="hero-accent">Свет и забота</p>
+        <a class="pill primary hero-cta" href="#services">Посмотреть процедуры <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-foot">
+        <div class="hero-note">
+          <span class="brow">Приём по записи</span>
+          <p>Ежедневно <strong>10:00–21:00</strong><br>Измайловский проезд, 5а</p>
+        </div>
+        <div class="scene-mark brow" aria-hidden="true"><span>✦</span> Перламутр<br>Скульптура света</div>
+      </div>
+    </section>
+    <section class="about" aria-labelledby="about-title">
+      <div class="about-copy">
+        <p class="kicker brow"><span>01</span> Знакомство</p>
+        <h2 id="about-title">Внимание<br>к <i>деталям.</i></h2>
+        <p>Кабинет косметологии в Измайлове. По данным <a href="https://taplink.cc/milana_kosmo" target="_blank" rel="noopener noreferrer">страницы Миланы</a>, у неё 10 лет практики.</p>
+      </div>
+      <div class="sculpture" data-pearl-scene aria-hidden="true">
+        <div class="sculpture-orbit" aria-hidden="true"></div>
+        <picture class="pearl-fallback">
+          <img src="./assets/pearl-ribbon.webp" width="1000" height="1000" alt="" loading="lazy" decoding="async">
+        </picture>
+        <canvas data-pearl-canvas aria-hidden="true"></canvas>
+        <span class="visual-caption brow">Свет в движении</span>
+      </div>
+    </section>
+    <section class="services section-shell" id="services" aria-labelledby="services-title">
+      <div class="section-head">
+        <div class="kicker brow"><span>02</span> Направления ухода</div>
+        <h2 id="services-title">Что вас интересует?</h2>
+        <p>Отметьте процедуры. Сайт соберёт их в один черновик, чтобы вы могли уточнить стоимость и время у Миланы.</p>
+      </div>
+      <div class="service-layout">
+        <fieldset id="service-list">
+          <legend class="sr-only">Направления косметологии</legend>
+          <div id="service-options" class="service-options"></div>
+          <noscript>
+            <div class="no-js-services"><p>Инъекционные процедуры, аппаратная косметология, чистка лица, пилинги, криокосметология, массаж лица, лазерная эпиляция.</p>
+            <a class="pill primary" href="https://wa.me/79035048003" rel="noopener noreferrer">Уточнить стоимость в WhatsApp <span aria-hidden="true">↗</span></a></div>
+          </noscript>
+        </fieldset>
+        <aside class="selection" id="selection" aria-labelledby="selection-title" tabindex="-1">
+          <div class="quote-top"><span class="brow">Лист выбора</span><span class="quote-star" aria-hidden="true">✦</span></div>
+          <h3 id="selection-title">Ваш запрос</h3>
+          <p id="quote-summary" class="quote-summary" role="status" aria-live="polite">Пока ничего не выбрано.</p>
+          <ul id="picked-services" class="picked-services" aria-label="Выбранные процедуры" hidden></ul>
+          <div class="cost-row"><span>Стоимость</span><output id="quote-total" aria-live="polite">Не рассчитана</output></div>
+          <a id="quote-link" class="pill primary" href="https://wa.me/79035048003" target="_blank" rel="noopener noreferrer">Открыть WhatsApp <span aria-hidden="true">↗</span></a>
+          <button type="button" class="reset-button" id="clear-services" disabled>Очистить выбор</button>
+          <p class="quote-note">Чат откроется с черновиком. Вы отправляете его сами.</p>
+        </aside>
+      </div>
+      <p class="medical-note">Имеются противопоказания. Необходима консультация специалиста.</p>
+      <div class="selection-dock" id="selection-dock" hidden>
+        <span id="dock-count" aria-hidden="true">Выбрано 0</span><a class="pill primary" href="#selection">К запросу <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="contact section-shell" id="contact" aria-labelledby="contact-title">
+      <div class="contact-inner">
+        <div class="contact-start">
+          <p class="kicker brow"><span>03</span> Контакты</p>
+          <h2 id="contact-title">Встречаемся<br>в Измайлове<span>.</span></h2>
+          <p>О времени удобно договориться в мессенджере или по телефону.</p>
+          <div class="contact-actions">
+            <a class="pill primary" href="https://t.me/milana_cosmo" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+            <a class="pill secondary" href="https://wa.me/79035048003" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="address-block">
+          <span class="brow">Москва · 105037</span>
+          <address>Измайловский проезд, 5а<small>ЖК «Измайловский 11», 1 этаж</small></address>
+          <p>Ежедневно 10:00–21:00<br>По предварительной записи</p>
+          <a class="number" href="tel:+79035048003">+7 903 504-80-03</a>
+          <a class="route" href="https://2gis.ru/moscow/firm/70000001081095897" target="_blank" rel="noopener noreferrer">Открыть маршрут в 2ГИС <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><a class="brand" href="#main" aria-label="Милана, в начало"><img src="./assets/mark.svg" alt="" width="30" height="30"><span>Милана<small>косметология</small></span></a><span class="brow demo-label">Демо для согласования</span><a href="#main">Наверх <span aria-hidden="true">↑</span></a></footer>
+</body>
+</html>
