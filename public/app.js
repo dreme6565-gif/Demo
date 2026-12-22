@@ -85,10 +85,12 @@ function renderFavorites() {
   const count = $('[data-count]')
   count.hidden = !set.size
   count.textContent = set.size
+  count.closest('a').setAttribute('aria-label', set.size ? `Избранное, работ — ${set.size}` : 'Избранное')
   if (page === 'saved') {
     $('[data-no-fav]').hidden = !!set.size
     $('[data-saved]').hidden = !set.size
-    all('.card').forEach((c) => (c.hidden = !set.has(c.dataset.id)))
+    all('[data-saved] .card').forEach((c) => (c.hidden = !set.has(c.dataset.id)))
+    document.dispatchEvent(new CustomEvent('favoriteschange', { detail: [...set] }))
   }
   return set
 }
@@ -105,7 +107,13 @@ all('[data-fav]').forEach(
       else set.add(id)
       if (storeSet(savedKey, [...set])) {
         renderFavorites()
-        toast(remove ? 'Убрано из избранного' : 'Добавлено в избранное')
+        toast(
+          remove
+            ? 'Убрано из избранного'
+            : set.size >= 2
+              ? 'В избранном можно объединить работы'
+              : 'Добавлено в избранное',
+        )
       } else toast('Браузер запретил сохранение')
     }),
 )
@@ -181,8 +189,7 @@ all('[data-order]').forEach((b) => (b.onclick = () => openOrder(b)))
 all('[data-channel]').forEach((a) =>
   a.addEventListener('click', () => metric('order_' + a.dataset.channel, order.open ? orderId : product)),
 )
-$('[data-copy]').onclick = async () => {
-  const p = $('#message')
+async function copyDraft(p, label, key) {
   let ok = false
   try {
     await navigator.clipboard.writeText(p.textContent)
@@ -198,9 +205,10 @@ $('[data-copy]').onclick = async () => {
     } catch {}
     if (ok) sel.removeAllRanges()
   }
-  $('[data-copy] span').textContent = ok ? 'Текст скопирован' : 'Текст выделен — скопируйте вручную'
-  if (ok) metric('copy_order', orderId)
+  label.textContent = ok ? 'Текст скопирован' : 'Текст выделен — скопируйте вручную'
+  if (ok) metric('copy_order', key)
 }
+$('[data-copy]').onclick = () => copyDraft($('#message'), $('[data-copy] span'), orderId)
 if (matchMedia('(hover: hover) and (min-width: 761px)').matches) {
   for (const alternate of all('[data-hover-src]')) {
     alternate.closest('.image').addEventListener(

@@ -144,6 +144,14 @@ fs.writeFileSync(dest('app.js'), compact(fs.readFileSync('public/app.js', 'utf8'
 const revision = (contents) => createHash('sha256').update(contents).digest('hex').slice(0, 10)
 const cssRevision = revision(stylesheet)
 const jsRevision = revision(fs.readFileSync(dest('app.js')))
+// Only the favourites page loads the composer and its styles.
+const mixAssets = {}
+for (const kind of ['css', 'js']) {
+  const file = 'combine.' + kind
+  const content = compact(fs.readFileSync('public/' + file, 'utf8'), kind)
+  fs.writeFileSync(dest(file), content)
+  mixAssets[kind] = `@@${file}?v=${revision(content)}`
+}
 const e = (s) =>
     String(s ?? '').replace(
       /[<>"'&]/g,
@@ -409,7 +417,7 @@ function page(url, title, description, content, options = {}) {
       })
     : ''
   let html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${e(title)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${hidden ? 'noindex, nofollow' : 'index, follow'}"><meta name="theme-color" content="#fffbf7"><link rel="canonical" href="${address}"><link rel="icon" href="@@fox.svg" type="image/svg+xml"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:type" content="${options.article ? 'article' : 'website'}"><meta property="og:url" content="${address}"><meta property="og:image" content="${share}">${production && site.webmaster ? `<meta name="yandex-verification" content="${e(site.webmaster)}">` : ''}
-<link rel="preload" href="@@fonts/cormorant-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@fonts/manrope-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="@@style.css?v=${cssRevision}">${url ? '' : heroPreload}${schema(org)}${crumbs}${options.schema ? schema(options.schema) : ''}</head><body data-root="@@" data-page="${options.page || ''}" data-product="${options.product || ''}">${header}<main id="main">${content}</main>${footer}${mobile}${order}<div class="toast" role="status"></div><script type="application/json" id="app-data">${js(config)}</script><script defer src="@@app.js?v=${jsRevision}"></script></body></html>`
+<link rel="preload" href="@@fonts/cormorant-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="@@fonts/manrope-ru.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="@@style.css?v=${cssRevision}">${options.page === 'saved' ? `<link rel="stylesheet" href="${mixAssets.css}">` : ''}${url ? '' : heroPreload}${schema(org)}${crumbs}${options.schema ? schema(options.schema) : ''}</head><body data-root="@@" data-page="${options.page || ''}" data-product="${options.product || ''}">${header}<main id="main">${content}</main>${footer}${mobile}${order}<div class="toast" role="status"></div><script type="application/json" id="app-data">${js(config)}</script><script defer src="@@app.js?v=${jsRevision}"></script>${options.page === 'saved' ? `<script defer src="${mixAssets.js}"></script>` : ''}</body></html>`
   let file = dest(url.endsWith('.html') ? url : url + 'index.html')
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, html.replaceAll('@@', root))
@@ -628,11 +636,67 @@ for (const g of collections) {
   )
 }
 
+const mixChannels = [
+  ['telegram', site.telegram, 'Telegram'],
+  ['whatsapp', site.whatsapp, 'WhatsApp'],
+  ['vk', site.vk, 'ВКонтакте'],
+  ['max', site.maxChat, 'MAX'],
+].filter(([, url]) => url)
+const mixer = `<dialog id="mix" aria-labelledby="mix-title">
+  <div class="mix-heading">
+    <span class="over">Индивидуальный заказ</span>${close}
+    <h2 tabindex="-1" id="mix-title">Ваш букет</h2>
+  </div>
+  <div class="mix-body">
+    <div data-edit>
+      <p class="mix-tip">Выберите хотя бы две работы. Если хотите, отметьте, что взять из каждой.</p>
+      <div class="mix-tools" hidden><button type="button" class="inline" data-toggle-choices>Снять выбор со всех работ</button></div>
+      <div class="mix-list"></div>
+      <label class="mix-note">Комментарий <span>необязательно</span>
+        <textarea maxlength="180" rows="2" placeholder="Например, хочется пионы в круглой коробке, без ленты" autocomplete="off"></textarea>
+      </label>
+    </div>
+    <div data-preview hidden>
+      <button class="inline" type="button" data-edit-again>${icon('left', 17)} Изменить выбор</button>
+      <div class="mix-letter"><p id="mix-message" tabindex="0"></p></div>
+      <a class="inline" data-view-mix target="_blank" rel="noopener noreferrer">Посмотреть подборку ${icon('up', 17)}</a>
+      <p class="mix-tip" data-chat-tip></p>
+    </div>
+  </div>
+  <div class="mix-actions" data-edit-actions>
+    <span role="status" data-mix-count></span>
+    <button class="btn primary" type="button" data-mix-next>К сообщению ${icon('arr', 18)}</button>
+  </div>
+  <div class="mix-send" data-send hidden>
+    <div class="mix-links">${mixChannels.map(([id, url, label]) => `<a href="${e(url)}" data-messenger="${id}" class="btn ${id === 'telegram' ? 'primary' : 'secondary'}" target="_blank" rel="noopener noreferrer">${label} ${icon('up', 16)}</a>`).join('')}</div>
+    <button type="button" class="inline" data-copy-mix>${icon('copy', 17)}<span aria-live="polite">Скопировать текст</span></button>
+  </div>
+</dialog>`
+const combinePrompt = `<div class="mix-prompt" hidden>
+  <div><h2>Один букет из разных работ</h2><p data-mix-hint></p></div>
+  <button type="button" class="btn primary" aria-haspopup="dialog" aria-controls="mix" data-mix-open>Объединить в один букет ${icon('arr', 18)}</button>
+  ${btn('katalog/', 'Выбрать ещё одну работу', 'secondary')}
+</div>`
 page(
   'izbrannoe/',
-  'Избранные подарки — мастерская Татьяны',
-  'Отложенные букеты, композиции и наборы из зефира для сравнения.',
-  `<section class="wrap inside">${top('Избранное')}<div class="empty" data-no-fav><h3>Здесь появятся любимые работы</h3><p>Нажмите на сердечко в каталоге, чтобы сохранить подарок в этом браузере.</p>${btn('katalog/', 'Выбрать подарок')}</div>${grid(catalog, 'hidden data-saved')}</section>`,
+  'Избранное и идеи для букета — мастерская Татьяны',
+  'Выберите понравившиеся детали нескольких работ, чтобы обсудить с Татьяной индивидуальную композицию из зефира.',
+  `<section class="wrap inside favourites">
+    ${top('Избранное')}
+    <div data-personal>
+      <div class="empty" data-no-fav>${icon('heart', 38)}<h2>Здесь появятся любимые работы</h2>
+        <p>Нажмите на сердечки в каталоге. Сохраните две работы или больше, чтобы объединить их в один букет и обсудить его с Татьяной.</p>${btn('katalog/', 'Выбрать подарок')}
+      </div>
+      ${combinePrompt}
+      ${grid(catalog, 'hidden data-saved')}
+      <a class="inline more-saved" href="@@katalog/" hidden>${icon('left', 18)} Вернуться в каталог</a>
+    </div>
+    <div data-shared hidden>
+      <p class="lead"></p><div class="grid" data-idea-list></div>
+      <a class="inline more-saved" href="@@izbrannoe/">Моё избранное ${icon('heart', 17)}</a>
+    </div>
+    ${mixer}
+  </section>`,
   { page: 'saved', hidden: true },
 )
 const priceDetails = `<p>Для индивидуальной работы можно обсудить оттенки, вид цветов и упаковку. Стоимость изменений согласуем до заказа.</p><a class="inline" href="@@ceny/">Другие размеры и цены ${icon('arr', 17)}</a>`
@@ -910,11 +974,11 @@ page(
     ],
     [
       'Избранное',
-      'При нажатии на сердечко в вашем браузере сохраняются коды выбранных работ. Снять отметки можно в избранном. Для удаления всех сохранённых кодов можно очистить данные сайта в браузере.',
+      'При нажатии на сердечко в вашем браузере сохраняются коды выбранных работ. Снять отметки можно в избранном. Для удаления всех сохранённых кодов можно очистить данные сайта в браузере. В общей ссылке на подборку указаны только выбранные работы и отмеченные детали. Каждый, кто получит ссылку, сможет их увидеть.',
     ],
     [
       'Связь с мастером',
-      'При переходе на сторонний сервис применяются его правила обработки данных. Ссылка может содержать подготовленный текст с названием изделия, ценой и адресом страницы. Вы сами отправляете сообщение. Персональные сведения о получателе в такой текст не добавляются.',
+      'При переходе на сторонний сервис применяются его правила обработки данных. Ссылка может содержать подготовленный текст с названием изделия, ценой и адресом страницы. Вы сами отправляете сообщение. В черновик индивидуального заказа также попадут ваши пожелания. Они передаются мессенджеру при переходе по ссылке. Не указывайте в них личные данные.',
     ],
     [
       'Аналитика',
