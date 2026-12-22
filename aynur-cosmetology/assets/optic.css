@@ -1,0 +1,7 @@
+[data-optic]{position:relative;isolation:isolate;overflow:hidden}
+[data-optic] .optic-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+[data-optic] .optic-canvas:active{cursor:grabbing}
+[data-optic] .optic-controls{position:absolute;right:16px;bottom:15px;display:flex;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.92);background:rgba(251,247,241,.87);border-radius:40px;box-shadow:0 3px 15px #5234241c}
+.optic-controls button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#4b3027;cursor:pointer;font:500 19px/1 Onest,Arial,sans-serif}
+.optic-controls button:hover{background:#eadcd2}.optic-controls button:focus-visible{outline:2px solid #693d30;outline-offset:0}
+[data-optic] .optic-fallback{position:absolute;left:14px;bottom:14px;margin:0;padding:7px 12px;border-radius:20px;background:#faf7f1e8;color:#523c32;font-size:.74rem;line-height:1.35;max-width:calc(100% - 28px)}[data-optic].optic-ready .optic-fallback{display:none}

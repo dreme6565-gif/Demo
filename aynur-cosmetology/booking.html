@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru" class="plan-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#faf7f1">
+  <meta name="description" content="Предварительный демонстрационный расчёт выбранных процедур. Никакие данные не отправляются.">
+  <title>Ваш план · Айнур</title>
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/catalog.js"></script>
+  <script defer src="assets/site.js"></script>
+  
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <header class="mast wrap">
+    <a class="brand" href="index.html" aria-label="Айнур, главная"><img src="assets/mark.svg" width="31" height="31" alt=""><span>Айнур</span></a>
+    <nav aria-label="Основное меню"><a href="index.html">Главная</a><a href="services.html">Процедуры</a><a href="about.html">О кабинете</a></nav>
+    <a class="head-plan glass" href="booking.html" aria-current="page"><span>Ваш план</span><span class="count" data-count aria-hidden="true">0</span></a>
+  </header>
+  <main id="main" tabindex="-1">
+    
+  <section class="wrap page-intro">
+    <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Калькулятор ухода</p>
+    <h1>Ваш план.</h1>
+    <p>Здесь собраны выбранные процедуры. План хранится только в этом браузере, без контактов и отправки данных.</p>
+  </section>
+  <section class="wrap layout booking-layout" aria-labelledby="plan-title">
+    <div class="catalog-main">
+      <h2 id="plan-title">Выбранные процедуры</h2>
+      <ul class="plan-list" data-plan-list aria-label="Выбранные процедуры"></ul>
+      <p class="empty" data-empty>Пока ничего не выбрано. Посмотрите каталог или начните с карты зон.</p>
+      <div class="inline-actions">
+        <a class="pill quiet" href="services.html" data-browse>К процедурам <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="index.html#atlas">К карте зон <span aria-hidden="true">↗</span></a>
+      </div>
+      <noscript><p>Для добавления и копирования плана включите JavaScript.</p></noscript>
+    </div>
+    <aside class="side-card">
+      <p class="eyebrow">Демонстрационная сумма</p>
+      <p class="sum" data-total>0 ₽</p>
+      <p>Это пример расчёта, а не цена к оплате. Копирование не отправляет заявку.</p>
+      <button type="button" class="pill primary" data-copy disabled>Скопировать черновик <span aria-hidden="true">↗</span></button>
+      <button type="button" class="text-button" data-clear disabled>Очистить план</button>
+      <p class="copy-status" data-copy-status role="status" aria-live="polite"></p>
+      <div data-copy-fallback hidden><label for="draft">Текст черновика</label><textarea id="draft" rows="6" readonly></textarea></div>
+    </aside>
+  </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap foot-inner">
+      <div class="foot-brand">
+        <p class="eyebrow">Кабинет косметологии</p>
+        <a href="index.html">Айнур<span>.</span></a>
+      </div>
+      <div class="foot-nav">
+        <nav aria-label="Меню в подвале"><a href="index.html">Главная</a><a href="services.html">Процедуры</a><a href="about.html">О кабинете</a><a href="booking.html" aria-current="page">Ваш план</a></nav>
+        <p>Демонстрационная версия. Услуги и цены приведены для примера.</p>
+      </div>
+    </div>
+  </footer>
+  <p id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>
