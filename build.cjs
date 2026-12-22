@@ -28,14 +28,14 @@ for (const key of ['vk', 'vkPage', 'telegram', 'maxChat', 'maxChannel', 'whatsap
   if (site[key] && !site[key].startsWith('https://')) throw Error('Укажите ссылку https для ' + key)
 const specials = json('price-items')
 const moreCopy = json('small-copy')
-const priceProducts = specials.map(([id, name, sheet, tiers]) => {
+const priceProducts = specials.map(([id, name, tiers]) => {
   const details = moreCopy[id]
+  const preview = `images/price/${id}-thumb.webp`
   if (
     !/^[a-z0-9-]+$/.test(id) ||
     !details?.lead ||
     !details.body?.length ||
-    !['left', 'center', 'right'].includes(details.crop) ||
-    !Number.isInteger(sheet) ||
+    !fs.existsSync('public/' + preview) ||
     !tiers.length ||
     tiers.some(([label, price]) => !label || !Number.isInteger(price) || price <= 0)
   )
@@ -46,10 +46,7 @@ const priceProducts = specials.map(([id, name, sheet, tiers]) => {
     ...details,
     id,
     name,
-    sheet,
-    preview: fs.existsSync(`public/images/price/${id}-thumb.webp`)
-      ? `images/price/${id}-thumb.webp`
-      : undefined,
+    preview,
     tiers,
     price: tiers[0][1],
     from: !!tiers[0][2] || tiers.length > 1,
@@ -113,7 +110,7 @@ fs.rmSync(out, { force: true, recursive: true })
 fs.cpSync('public', out, {
   recursive: true,
   filter: (f) =>
-    !/\.(jpg|png)$|\.DS_Store$|fonts\/(fonts\.css|.*-(latin|cyrillic)\.woff2)$|images\/price\/[12]\.webp$/.test(
+    !/\.(jpg|png)$|\.DS_Store$|fonts\/(fonts\.css|.*-(latin|cyrillic)\.woff2)$|images\/price\/\d+\.webp$/.test(
       f,
     ),
 })
@@ -294,15 +291,15 @@ const contactBtn = (title = 'Написать мастеру', cls = 'secondary'
   `<button class="btn ${cls}" data-order="${key}">${key ? '' : icon('chat', 19)}${title}${key ? icon('arr') : ''}</button>`
 const fav = (p, cls = '') =>
   `<button type="button" class="round favorite ${cls}" data-fav="${p.id}" aria-pressed="false" aria-label="В избранное — ${e(p.name)}">${icon('heart', 22)}</button>`
+const croppedPhoto = (p, fast) =>
+  `<img src="@@${p.preview}" width="125" height="145" alt="${e(p.alt)}" ${fast ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
 const cardPhoto = (p, fast) =>
-  p.sheet
-    ? p.preview
-      ? `<img class="price-preview" src="@@${p.preview}" width="125" height="145" alt="${e(p.alt)}" loading="lazy" decoding="async">`
-      : `<span class="sheet-window crop-${p.crop}"><img width="460" height="768" src="@@images/price/${p.sheet}.webp" alt="${e(p.alt)}" loading="lazy"></span>`
-    : pic(p.pics[0], p.alt, '', fast) +
+  p.pics
+    ? pic(p.pics[0], p.alt, '', fast) +
       (p.pics[1]
         ? `<img class="alternate" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hover-src="${imagePath(p.pics[1], '.webp')}" data-hover-srcset="${webpSet(p.pics[1])}" sizes="${cardSizes}" alt="" aria-hidden="true" width="640" height="640" decoding="async">`
         : '')
+    : croppedPhoto(p, fast)
 const card = (p, fast = false, hidden = false) =>
   `<article ${hidden ? 'hidden ' : ''}class="card" data-id="${p.id}" data-type="${e(p.group.name)}" data-price="${p.price}"><a class="image" href="@@${p.url}" aria-label="${e(p.name)}">${cardPhoto(p, fast)}</a>${fav(p)}<div class="meta">${e(p.size)}</div><h3><a href="@@${p.url}">${e(p.name)}</a></h3><div class="price-row"><b>${p.from ? 'от ' : ''}${money(p.price)}</b>${p.tiers?.length > 1 ? `<a href="@@${p.url}" class="inline">Выбрать ${icon('up', 16)}</a>` : `<button data-order="${p.id}">Заказать${icon('up', 16)}</button>`}</div></article>`
 const grid = (ps, attr = '', fast = false) =>
@@ -351,9 +348,7 @@ const config = {
       url,
       category,
       tags,
-      sheet,
       from,
-      crop,
       alt,
       preview,
       tiers,
@@ -367,9 +362,7 @@ const config = {
       preview:
         preview ||
         (pics && hasImage(pics[0], '-thumb.webp') ? 'images/catalog/' + pics[0] + '-thumb.webp' : undefined),
-      sheet,
       from,
-      crop,
       alt,
       url,
       category,
@@ -401,9 +394,7 @@ function page(url, title, description, content, options = {}) {
     hidden = options.hidden || !production,
     share = options.sharePath
       ? abs(options.sharePath)
-      : options.priceSheet
-        ? abs('images/price/' + options.priceSheet + '.webp')
-        : abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
+      : abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
   const trail = [['Главная', ''], ...(options.up ? [options.up] : []), [options.crumb || title, url]]
   const crumbs = url
     ? schema({
@@ -507,16 +498,12 @@ const variantOptions = (p) =>
   `<fieldset class="variant-choices" data-choices="${p.id}"><legend>${p.id === 'greenhouse' ? 'Выберите размер' : 'Количество в коробочке'}</legend>${p.tiers.map(([label, price], i) => `<label><input type="radio" name="variant" value="${i}" ${!i ? 'checked' : ''}><span>${e(label)}</span><b>${money(price)}</b></label>`).join('')}</fieldset>`
 const variantButtons = (name, tiers) =>
   `<div class="tiers">${tiers.map(([size, price, from]) => `<button data-order="" data-variant data-inquiry="${e(name + ' · ' + size + ', ' + (from ? 'от ' : '') + money(price))}"><span>${e(size)}</span><b>${from ? 'от ' : ''}${money(price)}</b> <span class="tier-cta">Заказать ${icon('chat', 18)}</span></button>`).join('')}</div>`
-for (let { id, name, sheet, tiers, ...item } of priceProducts) {
-  const { lead, body } = item,
-    up = parentSection(itemById(id)),
-    url = 'katalog/' + id + '/'
+for (const item of priceProducts) {
+  const { id, name, tiers, lead, body, url } = item
+  const up = parentSection(item)
   const from = tiers[0][2] || tiers.length > 1 ? 'от ' : ''
-  const premium = id === 'bolshoy-buket'
-  const figure = premium
-    ? `<figure class="premium-figure">${cardPhoto({ ...item, sheet })}<figcaption>Пример букета «Премиум»</figcaption></figure>`
-    : `<figure><img src="@@images/price/${sheet}.webp" width="460" height="768" alt="Прайс мастерской с примером изделия — ${e(name)}"><figcaption>Фото и цены из прайса мастерской</figcaption></figure>`
-  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special${premium ? ' single-format' : ''}"><div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><div class="special-intro"><div class="special-thumb">${cardPhoto({ ...item, sheet })}</div><p class="lead">${e(lead)}</p></div><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(itemById(id)) + contactBtn('Заказать', 'primary', id) : variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div>${figure}</div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
+  const figure = `<figure class="special-photo"><div>${croppedPhoto(item, true)}</div>${id === 'zavitki' ? '<figcaption>На фото — набор из 6 штук</figcaption>' : ''}</figure>`
+  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special">${figure}<div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><p class="lead">${e(lead)}</p><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(item) + contactBtn('Заказать', 'primary', id) : variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div></div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
   page(
     url,
     `${name} ${from}${money(tiers[0][1])} — Москва`,
@@ -525,15 +512,14 @@ for (let { id, name, sheet, tiers, ...item } of priceProducts) {
     {
       page: 'product',
       product: id,
-      sharePath: premium ? item.preview : undefined,
-      priceSheet: sheet,
+      sharePath: item.preview,
       up,
       crumb: name,
       schema: {
         '@type': 'Product',
         name,
         description: lead,
-        image: abs(premium ? item.preview : 'images/price/' + sheet + '.webp'),
+        image: abs(item.preview),
         brand: { '@type': 'Brand', name: site.name },
         ...(!tiers[0][2]
           ? {

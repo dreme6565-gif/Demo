@@ -146,11 +146,7 @@ function openOrder(button) {
   const block = $('.selected', order)
   block.hidden = !p
   if (p) {
-    const thumb = $('.order-thumb', block)
-    thumb.className = 'order-thumb' + (p.sheet && !p.preview ? ' sheet-window crop-' + p.crop : '')
-    $('img', thumb).src =
-      root +
-      (p.preview || (p.sheet ? 'images/price/' + p.sheet + '.webp' : 'images/catalog/' + p.img + '-sm.webp'))
+    $('.order-thumb img', block).src = root + (p.preview || 'images/catalog/' + p.img + '-sm.webp')
     $('h3', block).textContent = p.name
     const variantIndex =
       p.tiers?.length > 1 && variants?.dataset.choices === p.id
