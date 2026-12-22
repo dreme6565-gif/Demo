@@ -84,9 +84,18 @@
       destroy(){gl.deleteTexture(tex);gl.deleteBuffer(vb);gl.deleteBuffer(eb);gl.deleteProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);}
     };
   }
+  function pose(phase, ox=0, oy=0) {
+    return {
+      yaw:Math.sin(phase*.78)*.145+ox*.085,
+      pitch:Math.sin(phase*.48+.55)*.047+oy*.040,
+      roll:Math.sin(phase*.51)*.013,
+      dx:Math.sin(phase*.60)*.015,
+      dy:Math.sin(phase*.66)*.017
+    };
+  }
   function initSculpture(cv){
     if(cv._pearl)return cv._pearl;const m=cv.closest('[data-pearl-scene]'),img=m?.querySelector('picture img, img');if(!img)return null;
-    const mq=root.matchMedia('(prefers-reduced-motion: reduce)'),dpr=Math.min(root.devicePixelRatio||1,1.8);
+    const mq=root.matchMedia('(prefers-reduced-motion: reduce)'),dpr=Math.min(root.devicePixelRatio||1,1.65);
     let gpu=null,attempted=false,lost=false,paused=false,dead=false,visible=false,req=0,last=0,phase=0,ox=0,oy=0,tx=0,ty=0,w=1,h=1,io,ro;
     const stop=()=>{if(req)root.cancelAnimationFrame(req);req=0;last=0;};
     const active=()=>!dead&&!paused&&!mq.matches&&!document.hidden&&visible;
@@ -97,14 +106,13 @@
       if(!last||ts-last>=32){
         const dt=last?Math.min(.08,(ts-last)/1000):0;last=ts;phase+=dt;
         const s=1-Math.exp(-9*dt);ox+=(tx-ox)*s;oy+=(ty-oy)*s;
-        const yaw=Math.sin(phase*.56)*.10+ox*.11,pitch=Math.sin(phase*.33+.55)*.035+oy*.055;
-        const roll=Math.sin(phase*.37)*.009,dx=Math.sin(phase*.47)*.009,dy=Math.sin(phase*.52)*.010;
+        const {yaw,pitch,roll,dx,dy}=pose(phase,ox,oy);
         if(!gpu&&!attempted&&!lost&&img.complete&&img.naturalWidth){attempted=true;try{gpu=prepareGL(cv,img);}catch(_){gpu=null;}}
         if(gpu&&!lost){
           img.style.transform='';gpu.draw(w,h,yaw,pitch,roll,dx,dy);m.classList.add('is-3d-ready');
         }else if(img.complete&&img.naturalWidth){
           // Lightweight compositor-only treatment; never request another image.
-          img.style.transform='perspective(850px) translate('+(dx*45).toFixed(2)+'%,'+(-dy*45).toFixed(2)+'%) rotateY('+(yaw*25).toFixed(2)+'deg) rotateX('+(-pitch*23).toFixed(2)+'deg) rotate('+(-roll*40).toFixed(2)+'deg)';
+          img.style.transform='perspective(850px) translate('+(dx*45).toFixed(2)+'%,'+(-dy*45).toFixed(2)+'%) rotateY('+(yaw*30).toFixed(2)+'deg) rotateX('+(-pitch*23).toFixed(2)+'deg) rotate('+(-roll*40).toFixed(2)+'deg)';
         }
       }
       req=root.requestAnimationFrame(draw);
@@ -127,7 +135,7 @@
     if('IntersectionObserver'in root){io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;sync();});io.observe(m);}else{visible=true;sync();}
     return cv._pearl;
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={relief,VS,FS,initSculpture};return;}
+  if(typeof module!=='undefined'&&module.exports){module.exports={relief,pose,VS,FS,initSculpture};return;}
   root.initSculpture=initSculpture;
   const auto=()=>document.querySelectorAll('[data-pearl-canvas]').forEach(initSculpture);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto,{once:true});else auto();

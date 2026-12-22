@@ -1,0 +1,13 @@
+/* The twin layer borrows the exact scale, inset and mobile fade from the real picture. */
+.hero-flow-layer{pointer-events:none;visibility:hidden}
+.hero-flow-layer canvas{display:block;width:100%;height:100%}
+.hero-flow-layer.is-painted{visibility:visible}
+.hero-picture.is-flow-source{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .hero-picture.flow-drift img{animation:milana-tide 12s ease-in-out infinite alternate;animation-play-state:paused}
+  .hero-picture.flow-drift.flow-visible img{animation-play-state:running}
+  @keyframes milana-tide{
+    from{transform:translate3d(-.35%,0,0) scale(1.011,1.008) rotate(-.14deg)}
+    to{transform:translate3d(.45%,-.22%,0) scale(1.024,1.017) rotate(.22deg)}
+  }
+}

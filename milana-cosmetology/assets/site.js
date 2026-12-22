@@ -5,7 +5,6 @@
   const $=(query,target=document)=>target.querySelector(query);
   const $$=(query,target=document)=>Array.from(target.querySelectorAll(query));
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const fine=window.matchMedia('(hover: hover) and (pointer: fine)');
   const key='milana-demo-selection-v3';
   const knownIds=new Set(catalog.services.map(item=>item.id));
   const validZones=new Set(Object.keys(catalog.zones));
@@ -173,51 +172,6 @@
     setZones();
   }
 
-  const hero=$('.hero');
-  if(hero){
-    let frame=0, px=0, py=0;
-    function paint(){
-      frame=0;
-      const b=hero.getBoundingClientRect();
-      if(b.bottom<=0||motion.matches)return;
-      hero.style.setProperty('--hx',px.toFixed(2)+'px');
-      hero.style.setProperty('--hy',(py+Math.min(18,Math.max(0,-b.top*.062))).toFixed(2)+'px');
-    }
-    const queue=()=>{if(!frame&&!motion.matches)frame=requestAnimationFrame(paint);};
-    document.addEventListener('scroll',queue,{passive:true});
-    hero.addEventListener('pointermove',e=>{
-      if(!fine.matches||motion.matches||e.pointerType==='touch')return;
-      const b=hero.getBoundingClientRect();
-      px=((e.clientX-b.left)/b.width-.5)*12;
-      py=((e.clientY-b.top)/b.height-.5)*8;
-      queue();
-    },{passive:true});
-    hero.addEventListener('pointerleave',()=>{px=0;py=0;queue();},{passive:true});
-  }
-  const pause=$('[data-pearl-pause]');
-  const canvas=$('[data-pearl-canvas]');
-  if(pause&&canvas){
-    function preparePause(){
-      const scene=canvas._pearl;
-      if(!scene||typeof scene.pause!=='function'||typeof scene.resume!=='function'){
-        pause.hidden=true;
-        return;
-      }
-      pause.hidden=motion.matches;
-      const isPaused=scene.paused;
-      pause.setAttribute('aria-pressed',String(isPaused));
-      pause.textContent=isPaused?'Продолжить анимацию':'Пауза анимации';
-    }
-    pause.addEventListener('click',()=>{
-      const scene=canvas._pearl;
-      if(!scene)return;
-      if(scene.paused)scene.resume();else scene.pause();
-      preparePause();
-    });
-    if(document.readyState==='complete')preparePause();
-    else window.addEventListener('load',preparePause,{once:true});
-    motion.addEventListener?.('change',preparePause);
-  }
   if('IntersectionObserver' in window&&!motion.matches){
     const choreo=new IntersectionObserver(entries=>{
       for(const e of entries)if(e.isIntersecting){
