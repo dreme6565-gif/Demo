@@ -39,7 +39,7 @@
   const pic=document.querySelector('picture.hero-picture'), img=pic?.querySelector('img');
   if(!img) return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'), narrow=matchMedia('(max-width: 700px)');
-  const layer=document.createElement('span'),canvas=document.createElement('canvas');
+  const layer=document.createElement('span');let canvas=document.createElement('canvas');
   layer.className='hero-picture hero-flow-layer'; layer.setAttribute('aria-hidden','true');layer.appendChild(canvas);pic.after(layer);
   let gl, program, vertices, indices, texture, U, count=0, source='',gpuFailed=false;
   let onscreen=typeof IntersectionObserver==='undefined',eligible=false,frame=0,timer=0,primed=false;
@@ -63,33 +63,79 @@
     U={};for(const name of ['fit','phase','strength','pearl'])U[name]=gl.getUniformLocation(program,name);
     gl.uniform1i(U.pearl,0);gl.clearColor(0,0,0,0);return true;
   }
-  function fallback(){
-    gpuFailed=true;pause();showSource();
+  let soft,cache,cw,ch,pad,left;
+  function dropGL(){
     if(gl&&!gl.isContextLost()){gl.deleteTexture(texture||null);gl.deleteBuffer(indices||null);gl.deleteBuffer(vertices||null);gl.deleteProgram(program||null);}
-    program=vertices=indices=texture=null;
+    program=vertices=indices=texture=gl=null;
+  }
+  function software(){
+    try{
+      dropGL();
+      // A canvas previously bound to WebGL cannot be rebound to a 2D context.
+      const next=document.createElement('canvas');soft=next.getContext('2d',{alpha:true});if(!soft)return false;
+      cache=document.createElement('canvas');if(!cache.getContext('2d')){soft=null;return false;}
+      canvas.replaceWith(next);canvas=next;canvas.setAttribute('data-flow','canvas2d');
+      source='';needSize=true;return true;
+    }catch{soft=null;return false;}
+  }
+  function fallback(){
+    gpuFailed=true;pause();showSource();dropGL();soft=cache=null;
     pic.classList.toggle('flow-drift',!reduce.matches);pic.classList.toggle('flow-visible',eligible);
+  }
+  function prepareSoft(){
+    const W=canvas.width,H=canvas.height,fit=(narrow.matches?Math.max:Math.min)(W/img.naturalWidth,H/img.naturalHeight);
+    cw=Math.max(1,Math.round(img.naturalWidth*fit));ch=Math.max(1,Math.round(img.naturalHeight*fit));left=(W-cw)/2;
+    // Decode/resize once, not 36 times per frame. Pad with real edge colours so
+    // a locally sheared band never reveals a transparent side of the photo.
+    pad=Math.ceil(cw*.033)+2;cache.width=cw+2*pad;cache.height=ch;
+    const c=cache.getContext('2d');c.drawImage(img,pad,0,cw,ch);
+    c.drawImage(img,0,0,1,img.naturalHeight,0,0,pad,ch);
+    c.drawImage(img,img.naturalWidth-1,0,1,img.naturalHeight,pad+cw,0,pad,ch);
+  }
+  function drawSoft(t){
+    const n=36,s=Math.min(t*1.6,1),ctx=soft;
+    // Each band is an affine shear interpolating between neighbouring knots.
+    // Both endpoints are pinned; local swirls and highlights travel with the photo.
+    let x0=0,y0=0;ctx.save();ctx.beginPath();ctx.rect(left,0,cw,ch);ctx.clip();
+    for(let i=1;i<=n;i++){
+      const v=i/n,amp=Math.sin(Math.PI*v)*s;
+      const x1=cw*amp*(.018*Math.sin(6.7*v+t*.61)+.008*Math.sin(3.2*v-t*.44));
+      const y1=ch*(v+amp*(.014*Math.sin(8.1*v-t*.46)+.007*Math.sin(3.6*v+t*.52)));
+      const sy=(i-1)*ch/n,sh=ch/n,dh=y1-y0,shear=(x1-x0)/dh;
+      ctx.setTransform(1,0,shear,1,x0-shear*y0,0);
+      // Subpixel overlap samples neighbouring source rows too, avoiding hairlines.
+      const bleed=i<n?Math.min(.8,(ch-sy-sh)*dh/sh):0;
+      ctx.drawImage(cache,0,sy,cache.width,sh+bleed*sh/dh,left-pad,y0,cache.width,dh+bleed);
+      x0=x1;y0=y1;
+    }ctx.restore();
   }
   function render(now){
     frame=0;if(!eligible||gpuFailed||!img.complete||!img.naturalWidth)return;
     try{
-      if(!program&&!gpu()){fallback();return;}
+      if(!program&&!soft&&!gpu()&&!software()){fallback();return;}
       if(source!==(img.currentSrc||img.src)){
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);source=img.currentSrc||img.src;needSize=true;
+        if(!soft)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);source=img.currentSrc||img.src;needSize=true;
       }
       if(needSize){
         needSize=false;w=layer.clientWidth;h=layer.clientHeight;if(!w||!h){needSize=true;return;}
-        const ratio=Math.min(window.devicePixelRatio||1,narrow.matches?1.4:1.2,(narrow.matches?660:1120)/Math.max(w,h));
-        canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));gl.viewport(0,0,canvas.width,canvas.height);
-        const fit=(narrow.matches?Math.max:Math.min)(w/img.naturalWidth,h/img.naturalHeight);
-        gl.uniform2f(U.fit,img.naturalWidth*fit/w,img.naturalHeight*fit/h);
+        const cap=soft?(narrow.matches?620:820):(narrow.matches?660:1120);
+        const ratio=Math.min(window.devicePixelRatio||1,narrow.matches?1.4:1.2,cap/Math.max(w,h));
+        canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+        if(soft){prepareSoft();}else{
+          gl.viewport(0,0,canvas.width,canvas.height);
+          const fit=(narrow.matches?Math.max:Math.min)(w/img.naturalWidth,h/img.naturalHeight);
+          gl.uniform2f(U.fit,img.naturalWidth*fit/w,img.naturalHeight*fit/h);
+        }
       }
       if(previous)elapsed+=Math.min((now-previous)/1000,.12);previous=now;
-      const p=elapsed,k=Math.PI*2;gl.uniform3f(U.phase,(p*.64)%k,(p*.41)%k,(p*.52)%k);
-      gl.uniform1f(U.strength,Math.min(p*1.6,1));gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+      if(soft){drawSoft(elapsed);}else{
+        const p=elapsed,k=Math.PI*2;gl.uniform3f(U.phase,(p*.64)%k,(p*.41)%k,(p*.52)%k);
+        gl.uniform1f(U.strength,Math.min(p*1.6,1));gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+      }
       if(!painted){layer.classList.add('is-painted');pic.classList.add('is-flow-source');painted=true;}
       // Sleep between frames; avoid a 60/120-Hz rAF loop for a slow effect.
-      timer=setTimeout(()=>{timer=0;if(eligible)frame=requestAnimationFrame(render);},34);
-    }catch{fallback();}
+      timer=setTimeout(()=>{timer=0;if(eligible)frame=requestAnimationFrame(render);},soft?43:34);
+    }catch{if(!soft&&software()){sync();}else fallback();}
   }
   function sync(){
     eligible=onscreen&&!document.hidden&&!reduce.matches;
@@ -106,7 +152,7 @@
   const listen=(m,f)=>m.addEventListener?m.addEventListener('change',f):m.addListener(f);
   listen(reduce,sync);listen(narrow,resized);img.addEventListener('load',resized);document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide',()=>{eligible=false;pause();});window.addEventListener('pageshow',sync);
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();showSource();if(software())sync();else fallback();});
   if(typeof IntersectionObserver!=='undefined'){
     new IntersectionObserver(entries=>{onscreen=entries[entries.length-1].isIntersecting;sync();}).observe(pic);
   }
