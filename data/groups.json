@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "zefirnye-bukety",
+    "name": "Зефирные букеты",
+    "cover": "peonies",
+    "caption": "Мини, Классика и Премиум",
+    "intro": "Выберите размер букета. На фото — примеры с розами и пионами. Вид цветов, оттенки и упаковку можно изменить.",
+    "items": ["roses-mini-5", "peonies", "bolshoy-buket"]
+  },
+  {
+    "slug": "oranzhereya",
+    "name": "Зефирные оранжереи",
+    "cover": "greenhouse",
+    "caption": "Аквабоксы 12, 16 и 21 см",
+    "items": ["greenhouse"]
+  },
+  {
+    "slug": "buket-v-korobochke",
+    "name": "Букет в коробочке",
+    "cover": "flowers-20",
+    "caption": "Прозрачная крышка, 16 и 20 см",
+    "intro": "В круглой коробочке под прозрачной крышкой виден каждый цветок. Выберите диаметр и пример оформления. Цветы и оттенки подберём вместе.",
+    "items": ["flowers-16", "flowers-20", "roses-20"]
+  },
+  {
+    "slug": "mini-komplimenty",
+    "name": "Мини-комплименты",
+    "cover": "tulips-mini",
+    "caption": "Завитки, цветы и наборы к чаю",
+    "intro": "Для небольшого подарка подойдут один зефирный цветок или коробочка тюльпанов. Завитки к чаю упакую в простую коробочку по 6, 8 или 12 штук.",
+    "items": ["zavitki", "bonbonerka", "tulips-mini", "v-gosti", "planter", "squirrel"]
+  },
+  {
+    "slug": "tematicheskie-kompozicii",
+    "name": "Тематические композиции",
+    "cover": "fir-friends",
+    "caption": "К праздникам и важным датам",
+    "intro": "Выберите праздник, чтобы посмотреть идеи подарков. Расскажите, к какой дате нужна композиция, и мы обсудим оформление.",
+    "items": ["fir", "fir-friends", "sheep", "squirrel"],
+    "themes": [
+      ["novyy-god", "Новый год", ["fir", "fir-friends", "sheep", "squirrel"]],
+      ["14-fevralya", "14 февраля", ["roses-20", "v-gosti", "roses-mini-5"]],
+      ["8-marta", "8 Марта", ["tulips-mini", "peonies", "flowers-20", "greenhouse"]],
+      ["den-uchitelya", "День учителя", ["flowers-16", "planter", "tulips-mini", "roses-mini-5"]],
+      ["23-fevralya", "23 февраля", ["zavitki", "squirrel", "v-gosti"]]
+    ]
+  },
+  {"name": "Свадебные букеты и украшение мероприятия", "upcoming": true},
+  {"name": "Мужские букеты", "upcoming": true},
+  {"name": "Нестандартные композиции", "upcoming": true}
+]

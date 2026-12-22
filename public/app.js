@@ -144,13 +144,21 @@ function openOrder(button) {
       root +
       (p.preview || (p.sheet ? 'images/price/' + p.sheet + '.webp' : 'images/catalog/' + p.img + '-sm.webp'))
     $('h3', block).textContent = p.name
-    const price = (p.from ? 'от ' : '') + fmt(p.price)
+    const variantIndex =
+      p.tiers?.length > 1 && variants?.dataset.choices === p.id
+        ? $('input:checked', variants).value
+        : undefined
+    const selected = p.tiers?.[variantIndex]
+    const price = selected ? selected[0] + ' · ' + fmt(selected[1]) : (p.from ? 'от ' : '') + fmt(p.price)
     $('b', block).textContent = price
     msg += `Подскажите, можно ли заказать ${p.name.includes('«') ? p.name : '«' + p.name + '»'} (${price})?`
-    msg += ' ' + new URL(p.url, siteBase).href
+    const link = new URL(p.url, siteBase)
+    if (selected) link.searchParams.set('variant', variantIndex)
+    if (location.protocol !== 'file:') msg += ' ' + link.href
   } else if (button.dataset.inquiry) {
     msg += `Хочу уточнить детали заказа. Выбранный вариант — ${button.dataset.inquiry}.`
-    if (button.hasAttribute('data-variant')) msg += ' ' + $('link[rel=canonical]').href
+    if (location.protocol !== 'file:' && button.hasAttribute('data-variant'))
+      msg += ' ' + $('link[rel=canonical]').href
   } else msg += inquiry || 'Помогите, пожалуйста, подобрать подарок из зефира.'
   $('#message').textContent = msg
   $('[data-copy] span').textContent = 'Скопировать текст'
@@ -210,48 +218,150 @@ if (matchMedia('(hover: hover) and (min-width: 761px)').matches) {
   }
 }
 if (page === 'catalog') {
-  const chips = all('[data-cat]'),
-    search = $('input[type=search]'),
+  const search = $('input[type=search]'),
     sort = $('#sort'),
+    groups = $('[data-collections]'),
+    results = $('#all-works'),
+    toggle = $('[data-toggle-all]'),
     catalog = $('[data-catalog]'),
     list = all('.card', catalog)
-  let active = new URLSearchParams(location.search).get('type') || ''
-  if (!chips.some((b) => b.dataset.cat === active)) active = ''
-  const norm = (t) => t.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim()
+  const legacy = JSON.parse(groups.dataset.legacy)
+  const prior = new URLSearchParams(location.search).get('type')
+  if (Object.hasOwn(legacy, prior) && location.protocol !== 'file:') location.replace(legacy[prior] + '/')
+  const norm = (t) =>
+    t.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim()
+  let expanded = false
   const refresh = () => {
     const q = norm(search.value)
-    chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === active)))
+    const showing = Boolean(expanded || q || sort.value)
+    results.hidden = !showing
+    groups.hidden = showing
+    toggle.setAttribute('aria-expanded', String(showing))
+    toggle.firstChild.textContent = showing ? 'К группам ' : 'Все изделия '
+    if (!showing) return
     let count = 0
-    let els = [...list]
+    const els = [...list]
     if (sort.value) els.sort((a, b) => (a.dataset.price - b.dataset.price) * (sort.value === 'low' ? 1 : -1))
-    for (let el of els) {
+    for (const el of els) {
       const p = findProduct(el.dataset.id)
-      el.hidden =
-        (!!active && p.category !== active) ||
-        !norm([p.name, p.category, p.alt, ...p.tags, el.textContent].join(' ')).includes(q)
+      const haystack = norm(
+        [
+          p.name,
+          p.category,
+          p.group,
+          p.alt,
+          p.extra,
+          p.price,
+          ...p.tags,
+          el.textContent,
+          ...(p.tiers || []).flat(),
+        ].join(' '),
+      )
+      el.hidden = !q.split(' ').every((word) => haystack.includes(word))
       if (!el.hidden) count++
       catalog.append(el)
     }
-    $('.empty').hidden = count !== 0
+    $('.empty', results).hidden = count !== 0
   }
-  const choose = (c) => {
-    active = c
-    let u = new URL(location.href)
-    if (c) u.searchParams.set('type', c)
-    else u.searchParams.delete('type')
-    if (location.protocol !== 'file:') history.replaceState(null, '', u)
-    refresh()
-  }
-  chips.forEach((b) => (b.onclick = () => choose(b.dataset.cat)))
-  search.oninput = refresh
-  sort.onchange = refresh
-  $('[data-reset]').onclick = () => {
+  const reset = () => {
     search.value = ''
     sort.value = ''
-    choose('')
+    expanded = false
+    refresh()
   }
+  toggle.onclick = () => {
+    if (!results.hidden) reset()
+    else {
+      expanded = true
+      refresh()
+    }
+  }
+  search.oninput = refresh
+  sort.onchange = refresh
+  $('[data-reset]').onclick = reset
+  addEventListener('pageshow', refresh)
   refresh()
 }
+if ($('[data-themed]')) {
+  const choices = all('[data-theme]'),
+    grid = $('[data-themed]')
+  const choose = (button) => {
+    const ids = button.dataset.items.split(' ')
+    choices.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+    for (const c of all('.card', grid)) c.hidden = !ids.includes(c.dataset.id)
+    for (const id of ids) grid.append($(`[data-id="${id}"]`, grid))
+    $('.theme-note').hidden = button.dataset.theme !== '23-fevralya'
+  }
+  for (const button of choices)
+    button.onclick = () => {
+      choose(button)
+      const u = new URL(location.href)
+      u.searchParams.set('theme', button.dataset.theme)
+      if (u.protocol !== 'file:') history.replaceState(null, '', u)
+    }
+  const slug = new URLSearchParams(location.search).get('theme')
+  choose(choices.find((b) => b.dataset.theme === slug) || choices[0])
+}
+const variants = $('[data-choices]')
+if (variants) {
+  const item = findProduct(variants.dataset.choices)
+  const radios = all('input', variants)
+  const updateVariant = (radio, save) => {
+    radio.checked = true
+    const price = $('[data-selected-price]')
+    if (price) price.textContent = fmt(item.tiers[radio.value][1])
+    if (save && location.protocol !== 'file:') {
+      const u = new URL(location.href)
+      u.searchParams.set('variant', radio.value)
+      history.replaceState(null, '', u)
+    }
+  }
+  const initial = new URLSearchParams(location.search).get('variant')
+  updateVariant(radios.find((r) => r.value === initial) || radios[0], false)
+  for (const radio of radios) radio.onchange = () => updateVariant(radio, true)
+}
+const album = $('.gift-album')
+if (album) {
+  const photos = all('.gift-slides a', album),
+    controls = $('.album-controls', album),
+    [previous, next] = all('button', controls)
+  controls.hidden = false
+  let current = 0
+  const shift = (step) => {
+    photos[current].hidden = true
+    current = (current + step + photos.length) % photos.length
+    photos[current].hidden = false
+    $('span', controls).textContent = `${current + 1} из ${photos.length}`
+  }
+  previous.onclick = () => shift(-1)
+  next.onclick = () => shift(1)
+  album.onkeydown = (ev) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(ev.key)) return
+    const link = ev.target.closest('a')
+    ev.preventDefault()
+    shift(ev.key === 'ArrowRight' ? 1 : -1)
+    if (link) photos[current].focus({ preventScroll: true })
+  }
+  let x, y
+  album.addEventListener(
+    'touchstart',
+    (ev) => {
+      x = ev.touches[0].clientX
+      y = ev.touches[0].clientY
+    },
+    { passive: true },
+  )
+  album.addEventListener(
+    'touchend',
+    (ev) => {
+      const dx = ev.changedTouches[0].clientX - x,
+        dy = ev.changedTouches[0].clientY - y
+      if (Math.abs(dx) > 50 && Math.abs(dy) < 40) shift(dx < 0 ? 1 : -1)
+    },
+    { passive: true },
+  )
+}
+
 if (page === 'product' && $('.gallery')) {
   const large = $('.main-photo img'),
     largeSource = $('.main-photo source[type="image/avif"]'),
@@ -320,23 +430,14 @@ if (page === 'product' && $('.gallery')) {
 if (page === 'picker') {
   const questions = [
     [
-      'Кому подарок?',
-      [
-        ['Маме', 'мама'],
-        ['Любимой', 'любимая'],
-        ['Коллеге', 'коллега'],
-        ['Учителю', 'учителю'],
-        ['Ребёнку', 'ребёнок'],
-        ['Другому человеку', ''],
-      ],
-    ],
-    [
       'По какому поводу?',
       [
         ['День рождения', 'день-рождения'],
         ['8 Марта', '8-марта'],
         ['Новый год', 'новый-год'],
-        ['Просто так', ''],
+        ['День учителя', 'учителю'],
+        ['14 февраля', 'любимая'],
+        ['Другой повод или просто так', ''],
       ],
     ],
     [
@@ -361,7 +462,7 @@ if (page === 'picker') {
     options.replaceChildren()
     prev.hidden = !k
     res.hidden = !done
-    $('#progress').textContent = done ? 'Ваша подборка' : `Подбор подарка  /  ${k + 1} из 3`
+    $('#progress').textContent = done ? 'Ваша подборка' : `Подбор подарка  /  ${k + 1} из ${questions.length}`
     title.textContent = done ? 'Идеи для вас' : questions[k][0]
     if (!done) {
       inquiry = ''
@@ -378,14 +479,13 @@ if (page === 'picker') {
         options.append(b)
       }
     } else {
-      const [who, occasion, max] = answers.map((a) => a[1])
+      const [occasion, max] = answers.map((a) => a[1])
       const pool = products.filter((p) => p.price <= max)
       const score = (p) =>
-        +!!(who && p.tags.includes(who)) +
         2 * !!(occasion && p.tags.includes(occasion)) -
         (p.category === 'Новый год' && occasion !== 'новый-год' ? 3 : 0)
       const sorted = pool.sort((a, b) => score(b) - score(a)),
-        wanted = (who ? 1 : 0) + (occasion ? 2 : 0)
+        wanted = occasion ? 2 : 0
       const matches = sorted.filter((p) => score(p) >= wanted)
       const list = (matches.length ? matches : sorted).slice(0, 4)
       const grid = $('.grid', res)

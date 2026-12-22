@@ -10,3 +10,5 @@ public/images/catalog/*.jpg
 *.zip
 Руководство.html
 TODO.md
+
+deploy/

@@ -24,7 +24,7 @@ for (const p of products) {
     throw Error('Проверьте данные ' + p.id)
   if (p.declaration && !p.declaration.startsWith('https://')) throw Error('Неверная ссылка на декларацию')
 }
-for (const key of ['vk', 'vkPage', 'telegram', 'maxChat', 'maxChannel', 'whatsapp'])
+for (const key of ['vk', 'vkPage', 'telegram', 'maxChat', 'maxChannel', 'whatsapp', 'instagram'])
   if (site[key] && !site[key].startsWith('https://')) throw Error('Укажите ссылку https для ' + key)
 const specials = json('price-items')
 const moreCopy = json('small-copy')
@@ -62,11 +62,36 @@ if (
   new Set(catalog.map((p) => p.url)).size !== catalog.length
 )
   throw Error('Повторяется адрес или код изделия')
-const greenhouseSizes = [
-  ['Диаметр 12 см', 1790],
-  ['Диаметр 16 см', 2690],
-  ['Диаметр 21 см', products.find((p) => p.id === 'greenhouse').price],
-]
+const itemById = (id) => {
+  const item = catalog.find((p) => p.id === id)
+  if (!item) throw Error('Нет изделия ' + id)
+  return item
+}
+const groups = json('groups')
+const collections = groups
+  .filter((g) => !g.upcoming)
+  .map((g) => ({
+    ...g,
+    url: 'katalog/' + g.slug + '/',
+    entries: g.items.map(itemById),
+  }))
+for (const p of catalog) {
+  const group = collections.find((g) => g.items.includes(p.id))
+  if (!group || !/^[a-z0-9-]+$/.test(group.slug)) throw Error('Проверьте группу ' + p.id)
+  p.group = group
+  if (p.tiers?.length > 1) {
+    if (
+      p.tiers[0][1] !== p.price ||
+      p.tiers.some(([label, amount]) => !label || !Number.isInteger(amount) || amount <= 0)
+    )
+      throw Error('Проверьте цены ' + p.id)
+    p.from = true
+  }
+}
+const parentSection = (p) => (p.group.url === p.url ? ['Каталог', 'katalog/'] : [p.group.name, p.group.url])
+const routes = [...collections.filter((g) => g.entries[0].url !== g.url), ...catalog].map((g) => g.url)
+if (new Set(routes).size !== routes.length) throw Error('Адрес группы совпадает с адресом другой страницы')
+const greenhouseSizes = itemById('greenhouse').tiers
 const production = process.argv.includes('--production')
 if (
   production &&
@@ -85,16 +110,37 @@ const out = 'dist',
   dest = (p) => path.join(out, p),
   abs = (p) => new URL(p, base).href
 fs.rmSync(out, { force: true, recursive: true })
-fs.cpSync('public', out, { recursive: true, filter: (f) => !/\.(jpg|png)$|\.DS_Store$/.test(f) })
-const stylesheet =
-  (
-    fs.readFileSync('public/fonts/fonts.css', 'utf8').replaceAll('url(', 'url(fonts/') +
-    '\n' +
-    fs.readFileSync('public/style.css', 'utf8')
-  )
-    .replace(/\s+/g, ' ')
-    .trim() + '\n'
+fs.cpSync('public', out, {
+  recursive: true,
+  filter: (f) =>
+    !/\.(jpg|png)$|\.DS_Store$|fonts\/(fonts\.css|.*-(latin|cyrillic)\.woff2)$|images\/price\/[12]\.webp$/.test(
+      f,
+    ),
+})
+const css =
+  fs.readFileSync('public/fonts/fonts.css', 'utf8').replaceAll('url(', 'url(fonts/') +
+  '\n' +
+  fs.readFileSync('public/style.css', 'utf8')
+let minifier
+try {
+  minifier = require('esbuild')
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND') throw error
+  console.warn('Для минификации установите зависимости через pnpm install')
+}
+const compact = (text, loader) =>
+  minifier
+    ? minifier.transformSync(text, {
+        loader,
+        minify: true,
+        charset: 'utf8',
+        target: 'es2022',
+        legalComments: 'inline',
+      }).code
+    : text
+const stylesheet = compact(css, 'css')
 fs.writeFileSync(dest('style.css'), stylesheet)
+fs.writeFileSync(dest('app.js'), compact(fs.readFileSync('public/app.js', 'utf8'), 'js'))
 const revision = (contents) => createHash('sha256').update(contents).digest('hex').slice(0, 10)
 const cssRevision = revision(stylesheet)
 const jsRevision = revision(fs.readFileSync(dest('app.js')))
@@ -128,7 +174,6 @@ const articles = fs
       related: (artInfo[slug] || [0, 1, 2]).map((i) => products[i]),
     }
   })
-const categories = ['Букеты', 'В коробках', 'Композиции', 'Наборы', 'Новый год']
 const occasions = [
   [
     'mame',
@@ -229,7 +274,10 @@ const heroPreload = [
       `<link rel="preload" media="${media}" as="image" type="image/avif" imagesrcset="${set}" imagesizes="100vw" fetchpriority="high">`,
   )
   .join('')
-const brand = `<a href="@@" class="brand"><img src="@@fox.svg" alt="" width="68" height="68"><span>Татьяна Дубровская<small>Зефирная мастерская</small></span></a>`
+const brand = `<div class="brand"><a href="@@" aria-label="На главную" class="brand-mark"><img src="@@fox.svg" alt="" width="68" height="68"></a><span><a href="@@">Татьяна Дубровская<small>Зефирная Мастерская</small></a><a href="${e(site.maxChannel)}" class="fox-channel" target="_blank" rel="noopener noreferrer" aria-label="Zefir_Fox — канал в MAX">Zefir_Fox</a></span></div>`
+const instagram = site.instagram
+  ? `<a href="${e(site.instagram)}" target="_blank" rel="noopener noreferrer">Instagram</a>`
+  : ''
 const btn = (to, title, kind = 'primary', sym = 'arr') =>
   `<a href="@@${to}" class="btn ${kind}">${title}${sym ? icon(sym) : ''}</a>`
 const crumb = (title, up) =>
@@ -247,8 +295,8 @@ const cardPhoto = (p, fast) =>
       (p.pics[1]
         ? `<img class="alternate" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hover-src="${imagePath(p.pics[1], '.webp')}" data-hover-srcset="${webpSet(p.pics[1])}" sizes="${cardSizes}" alt="" aria-hidden="true" width="640" height="640" decoding="async">`
         : '')
-const card = (p, fast = false) =>
-  `<article class="card" data-id="${p.id}" data-type="${p.category}" data-price="${p.price}"><a class="image" href="@@${p.url}" aria-label="${e(p.name)}">${cardPhoto(p, fast)}</a>${fav(p)}<div class="meta">${e(p.size)}</div><h3><a href="@@${p.url}">${e(p.name)}</a></h3><div class="price-row"><b>${p.from ? 'от ' : ''}${money(p.price)}</b><button data-order="${p.id}">Заказать${icon('up', 16)}</button></div></article>`
+const card = (p, fast = false, hidden = false) =>
+  `<article ${hidden ? 'hidden ' : ''}class="card" data-id="${p.id}" data-type="${e(p.group.name)}" data-price="${p.price}"><a class="image" href="@@${p.url}" aria-label="${e(p.name)}">${cardPhoto(p, fast)}</a>${fav(p)}<div class="meta">${e(p.size)}</div><h3><a href="@@${p.url}">${e(p.name)}</a></h3><div class="price-row"><b>${p.from ? 'от ' : ''}${money(p.price)}</b>${p.tiers?.length > 1 ? `<a href="@@${p.url}" class="inline">Выбрать ${icon('up', 16)}</a>` : `<button data-order="${p.id}">Заказать${icon('up', 16)}</button>`}</div></article>`
 const grid = (ps, attr = '', fast = false) =>
   `<div class="grid" ${attr}>${ps.map((p, i) => card(p, fast && i < 3)).join('')}</div>`
 const more = (title, ps) =>
@@ -261,7 +309,7 @@ const nav = [
   ['kontakty/', 'Контакты'],
 ]
 const links = nav.map(([u, t]) => `<a href="@@${u}">${t}</a>`)
-const header = `<a href="#main" class="skip">К содержанию</a><header><div class="wrap bar">${brand}<nav aria-label="Основное меню" class="nav"><div class="drop"><a href="@@katalog/">Каталог ${icon('down', 15)}</a><div class="flyout">${links[0]}${categories.map((c) => `<a href="@@katalog/?type=${encodeURIComponent(c)}">${c}</a>`).join('')}<a href="@@podarki/">По поводу</a><a href="@@podbor/">Подобрать подарок</a></div></div>${links.slice(1).join('')}</nav><div class="actions"><a href="@@izbrannoe/" aria-label="Избранное" class="saved">${icon('heart', 25)}<span hidden data-count></span></a>${contactBtn()}<button class="menu-open" aria-label="Открыть меню" aria-controls="mobile-menu" aria-expanded="false">${icon('menu', 25)}</button></div></div></header>`
+const header = `<a href="#main" class="skip">К содержанию</a><header><div class="wrap bar">${brand}<nav aria-label="Основное меню" class="nav"><div class="drop"><a href="@@katalog/">Каталог ${icon('down', 15)}</a><div class="flyout">${links[0]}${collections.map((g) => `<a href="@@${g.url}">${e(g.name)}</a>`).join('')}<a href="@@podarki/">По поводу</a><a href="@@podbor/">Подобрать подарок</a></div></div>${links.slice(1).join('')}</nav><div class="actions"><a href="@@izbrannoe/" aria-label="Избранное" class="saved">${icon('heart', 25)}<span hidden data-count></span></a>${contactBtn()}<button class="menu-open" aria-label="Открыть меню" aria-controls="mobile-menu" aria-expanded="false">${icon('menu', 25)}</button></div></div></header>`
 const close = `<button class="round close" aria-label="Закрыть" data-close>${icon('cross')}</button>`
 const mobile = `<dialog id="mobile-menu">${close}${brand}<nav aria-label="Меню телефона">${links.join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@podbor/">Подобрать подарок</a><a href="@@izbrannoe/">Избранное</a></nav>${contactBtn('Написать мастеру', 'primary')}</dialog>`
 const phone = 'tel:' + site.phone.replace(/[^\d+]/g, '')
@@ -283,22 +331,43 @@ const channelLinks = () =>
     ? `<a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${e(site.maxChannel)}">Канал MAX ${icon('up', 17)}</a>`
     : '')
 const order = `<dialog id="order" aria-labelledby="order-title">${close}<span class="over">Мастерская Татьяны Дубровской</span><h2 id="order-title">Обсудить заказ</h2><div class="selected" hidden><span class="order-thumb"><img src="@@fox.svg" alt="" width="76" height="76"></span><div><h3></h3><b></b></div></div><p>Скопируйте текст для чата или напишите своими словами. Добавьте дату и город доставки.</p><div class="template"><p id="message"></p><button class="inline" data-copy>${icon('copy', 17)}<span>Скопировать текст</span></button></div><div class="channels">${channelLinks()}</div><small>Заказ и оплата согласуются с Татьяной. Сообщение не отправляется автоматически.</small></dialog>`
-const footer = `<footer><div class="wrap"><div class="footer-top"><div>${brand}<p>Москва · Отправка по России</p></div><nav>${links.slice(0, 3).join('')}<a href="@@podbor/">Подобрать подарок</a></nav><nav>${links.slice(3).join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@ceny/">Все цены</a></nav><div><a class="tel" data-channel="phone" href="${phone}">${site.phone}</a><div class="socials"><a href="${site.vkPage}" target="_blank" rel="noopener">ВКонтакте</a><a href="${site.maxChannel}" target="_blank" rel="noopener">Канал MAX</a></div></div></div><div class="fine"><span>© Татьяна Дубровская, 2026</span><a href="@@terms/">Условия заказа</a><a href="@@privacy/">Персональные данные</a>${production && site.metrika ? '<button data-cookies>Настройки аналитики</button>' : ''}</div></div></footer>`
+const footer = `<footer><div class="wrap"><div class="footer-top"><div>${brand}<p>Москва · Отправка по России</p></div><nav>${links.slice(0, 3).join('')}<a href="@@podbor/">Подобрать подарок</a></nav><nav>${links.slice(3).join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@ceny/">Все цены</a></nav><div><a class="tel" data-channel="phone" href="${phone}">${site.phone}</a><div class="socials"><a href="${site.vkPage}" target="_blank" rel="noopener">ВКонтакте</a><a href="${site.maxChannel}" target="_blank" rel="noopener">Канал MAX</a>${instagram}</div></div></div><div class="fine"><span>© Татьяна Дубровская, 2026</span><a href="@@terms/">Условия заказа</a><a href="@@privacy/">Персональные данные</a>${production && site.metrika ? '<button data-cookies>Настройки аналитики</button>' : ''}</div></div></footer>`
 const config = {
   siteBase: base.href,
   products: catalog.map(
-    ({ id, name, price, pics, url, category, tags, sheet, from, crop, alt, preview }) => ({
+    ({
+      id,
+      name,
+      price,
+      pics,
+      url,
+      category,
+      tags,
+      sheet,
+      from,
+      crop,
+      alt,
+      preview,
+      tiers,
+      group,
+      extra,
+    }) => ({
       id,
       name,
       price,
       img: pics?.[0],
-      preview,
+      preview:
+        preview ||
+        (pics && hasImage(pics[0], '-thumb.webp') ? 'images/catalog/' + pics[0] + '-thumb.webp' : undefined),
       sheet,
       from,
       crop,
       alt,
       url,
       category,
+      group: group.name,
+      extra,
+      tiers,
       tags,
     }),
   ),
@@ -314,16 +383,19 @@ const org = {
   url: base.href,
   logo: abs('fox.svg'),
   telephone: site.phone,
-  sameAs: [site.vkPage, site.maxChannel, site.telegram].filter(Boolean),
+  alternateName: 'Zefir_Fox',
+  sameAs: [site.vkPage, site.maxChannel, site.telegram, site.instagram].filter(Boolean),
 }
 function page(url, title, description, content, options = {}) {
   let depth = url.split('/').length - 1,
-    root = url === '404.html' ? base.pathname : depth ? '../'.repeat(depth) : './',
+    root = url === '404.html' && production ? base.pathname : depth ? '../'.repeat(depth) : './',
     address = abs(url),
     hidden = options.hidden || !production,
-    share = options.priceSheet
-      ? abs('images/price/' + options.priceSheet + '.webp')
-      : abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
+    share = options.sharePath
+      ? abs(options.sharePath)
+      : options.priceSheet
+        ? abs('images/price/' + options.priceSheet + '.webp')
+        : abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
   const trail = [['Главная', ''], ...(options.up ? [options.up] : []), [options.crumb || title, url]]
   const crumbs = url
     ? schema({
@@ -344,8 +416,10 @@ function page(url, title, description, content, options = {}) {
   if (!options.hidden) map.push(address)
 }
 
-const about = `<section class="wrap story section"><div class="arch">${pic('peonies-2', 'Пионы из зефира и зелёные бутоны крупным планом', 'large')}</div><div><span class="over">О мастере</span><h2>Меня зовут <em>Татьяна</em></h2><p>Я делаю зефирные цветы в Москве. Собираю пионы, розы и тюльпаны лепесток за лепестком, вручную, без форм.</p><p>Можно начать с любимого оттенка или с фотографии букета, который когда-то подарили дорогому вам человеку. Вместе подберём цветы и оформление.</p>${btn('o-masterskoi/', 'О мастерской', 'secondary')}</div></section>`
-const pickPromo = `<section class="promo"><div class="wrap"><div><span class="over">Подбор подарка</span><h2>Кому выбираете <em>подарок?</em></h2><p>Ответьте на три вопроса. Покажу подходящие работы с учётом повода и бюджета.</p>${btn('podbor/', 'Подобрать подарок')}</div>${pic('tulips-mini', 'Персиковые и голубые тюльпаны в двух коробочках', 'large', false, '(max-width:760px) 100vw, 49vw')}</div></section>`
+const aboutCopy =
+  'В каталоге — примеры моих работ. Если понравилась форма одного букета и цвет другого, пришлите обе фотографии. Обсудим, как их объединить, или создадим совершенно новую композицию именно для вас.'
+const about = `<section class="wrap story section"><div class="arch">${pic('peonies-2', 'Пионы из зефира и зелёные бутоны крупным планом', 'large')}</div><div><span class="over">О мастере</span><h2>Меня зовут <em>Татьяна</em></h2><p>Я делаю зефирные цветы в Москве. Собираю пионы, розы и тюльпаны лепесток за лепестком, вручную, без форм.</p><p>${aboutCopy}</p>${btn('o-masterskoi/', 'О мастерской', 'secondary')}</div></section>`
+const pickPromo = `<section class="promo"><div class="wrap"><div><span class="over">Подбор подарка</span><h2>Идеи <em>для подарка</em></h2><p>Выберите повод и бюджет, чтобы посмотреть подходящие работы.</p>${btn('podbor/', 'Подобрать подарок')}</div>${pic('tulips-mini', 'Персиковые и голубые тюльпаны в двух коробочках', 'large', false, '(max-width:760px) 100vw, 49vw')}</div></section>`
 const steps = `<section class="wrap section"><div class="section-head"><h2>Как заказать</h2><a href="@@kak-zakazat/" class="inline">Доставка и оплата ${icon('arr')}</a></div><div class="steps">${[
   ['Выберите подарок', 'Посмотрите каталог или подберите подарок по поводу и бюджету.'],
   [
@@ -388,25 +462,53 @@ const faqEntries = [
 const disclosure = (t, d) => `<details><summary>${e(t)}</summary><div>${d}</div></details>`
 const faq = `<section class="wrap faq section">${ribbon(3)}<h2>Частые вопросы</h2><div>${faqEntries.map(([t, d]) => disclosure(t, `<p>${d}</p>`)).join('')}</div></section>`
 const blogGrid = `<div class="journal">${articles.map((a) => `<a href="@@${a.url}">${pic(a.related[0].pics[0], a.related[0].alt)}<h3>${e(a.title)} ${icon('up')}</h3></a>`).join('')}</div>`
+const giftReasons = [
+  'На день рождения или юбилей',
+  'На 8 Марта и День матери',
+  'Ко Дню учителя, 1 сентября и выпускному',
+  'В подарок маме, бабушке, подруге или коллеге',
+  'В благодарность врачу, воспитателю или преподавателю',
+  'На свадьбу, девичник или выписку',
+  'В подарок на 14 февраля',
+  'Мужчине в виде букета или небольшого комплимента',
+  'В гости или для приятного сюрприза без повода',
+]
+const giftPhotos = ['tulips-mini', 'roses-20', 'flowers-16', 'greenhouse'].map(itemById)
+const giftStory = `<section id="gift-story" aria-labelledby="gift-head"><div class="wrap section">
+<div class="gift-intro"><div><span class="over">Подарки из зефирных цветов</span>
+<h2 id="gift-head">Зефирные цветы — <em>подарок, который удивляет</em></h2>
+<p>Это не просто букет и не просто сладость. Зефирные цветы ручной работы выглядят как настоящие, дарят яркие эмоции и при этом их можно съесть. Такой подарок не завянет через несколько дней, не будет пылиться на полке и точно запомнится.</p>
+<p>Каждая композиция создаётся вручную. Можно выбрать размер, оттенки, оформление и добавить открытку с вашими словами.</p></div>
+<div class="gift-album" role="region" aria-label="Примеры подарков" aria-roledescription="Карусель">
+<div class="gift-slides">${giftPhotos.map((p, i) => `<a href="@@${p.url}" ${i ? 'hidden' : ''}>${pic(p.pics[0], p.alt, 'large', false, '(max-width:760px) 90vw, 41vw')}<span>${p.name} ${icon('up', 17)}</span></a>`).join('')}</div>
+<div class="album-controls" hidden><button class="round" aria-label="Предыдущий подарок">${icon('left')}</button><span aria-live="polite" aria-atomic="true">1 из ${giftPhotos.length}</span><button class="round" aria-label="Следующий подарок">${icon('arr')}</button></div></div></div>
+<div class="gift-reasons"><h3>Зефирные цветы подойдут</h3><ul>${giftReasons.map((t) => `<li>${e(t)}</li>`).join('')}</ul></div>
+<div class="for">${ribbon(1)}<p><em>Красиво вручить, приятно съесть, невозможно забыть.</em></p>${btn('katalog/', 'Выбрать подарок')}${ribbon(2)}</div></div></section>`
 const gifts = `<div class="occasions">${occasions.map(([url, t]) => `<a class="btn secondary" href="@@podarki/${url}/">${t}</a>`).join('')}</div>`
 page(
   '',
   'Зефирные букеты в Москве — мастерская Татьяны Дубровской',
   'Съедобные цветы из зефира ручной работы в Москве. Выберите букет или коробку по фото и цене, обсудите цвет и доставку напрямую с Татьяной.',
-  `<section class="hero"><picture><source type="image/avif" media="(max-width:760px)" srcset="${mobileHero}" sizes="100vw"><source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw"><source type="image/avif" media="(min-width:761px)" srcset="${desktopHero}" sizes="100vw"><img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high"></picture><div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="@@podbor/">${icon('gift', 20)} Подобрать подарок</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
-${more('Витрина подарков', products.slice(0, 4))}${pickPromo}<section class="wrap for section">${ribbon(1)}<span class="over">Коллекции</span><h2>По какому поводу?</h2>${gifts}${ribbon(2)}</section>${about}${steps}<section class="wrap section"><div class="section-head"><h2>Блог мастерской</h2><a class="inline" href="@@blog/">Все статьи ${icon('arr')}</a></div>${blogGrid}</section>${faq}`,
+  `<section class="hero"><picture><source type="image/avif" media="(max-width:760px)" srcset="${mobileHero}" sizes="100vw"><source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw"><source type="image/avif" media="(min-width:761px)" srcset="${desktopHero}" sizes="100vw"><img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high"></picture><div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="#gift-story">${icon('gift', 20)} Идеи подарков</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
+${more('Витрина подарков', products.slice(0, 4))}${giftStory}${about}${steps}<section class="wrap section"><div class="section-head"><h2>Блог мастерской</h2><a class="inline" href="@@blog/">Все статьи ${icon('arr')}</a></div>${blogGrid}</section>${faq}`,
   { page: 'home' },
 )
 const top = (title, up, head = title) => `${crumb(title, up)}<h1>${e(head)}</h1>`
 
+const variantOptions = (p) =>
+  `<fieldset class="variant-choices" data-choices="${p.id}"><legend>${p.id === 'greenhouse' ? 'Выберите размер' : 'Количество в коробочке'}</legend>${p.tiers.map(([label, price], i) => `<label><input type="radio" name="variant" value="${i}" ${!i ? 'checked' : ''}><span>${e(label)}</span><b>${money(price)}</b></label>`).join('')}</fieldset>`
 const variantButtons = (name, tiers) =>
   `<div class="tiers">${tiers.map(([size, price, from]) => `<button data-order="" data-variant data-inquiry="${e(name + ' · ' + size + ', ' + (from ? 'от ' : '') + money(price))}"><span>${e(size)}</span><b>${from ? 'от ' : ''}${money(price)}</b> <span class="tier-cta">Заказать ${icon('chat', 18)}</span></button>`).join('')}</div>`
 for (let { id, name, sheet, tiers, ...item } of priceProducts) {
   const { lead, body } = item,
-    up = ['Каталог', 'katalog/'],
+    up = parentSection(itemById(id)),
     url = 'katalog/' + id + '/'
   const from = tiers[0][2] || tiers.length > 1 ? 'от ' : ''
-  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special"><div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><div class="special-intro"><div class="special-thumb">${cardPhoto({ ...item, sheet })}</div><p class="lead">${e(lead)}</p></div><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div><figure><img src="@@images/price/${sheet}.webp" width="460" height="768" alt="Прайс мастерской с примером изделия — ${e(name)}"><figcaption>Фото и цены из прайса мастерской</figcaption></figure></div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
+  const premium = id === 'bolshoy-buket'
+  const figure = premium
+    ? `<figure class="premium-figure">${cardPhoto({ ...item, sheet })}<figcaption>Пример букета «Премиум»</figcaption></figure>`
+    : `<figure><img src="@@images/price/${sheet}.webp" width="460" height="768" alt="Прайс мастерской с примером изделия — ${e(name)}"><figcaption>Фото и цены из прайса мастерской</figcaption></figure>`
+  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special${premium ? ' single-format' : ''}"><div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><div class="special-intro"><div class="special-thumb">${cardPhoto({ ...item, sheet })}</div><p class="lead">${e(lead)}</p></div><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(itemById(id)) + contactBtn('Заказать', 'primary', id) : variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div>${figure}</div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
   page(
     url,
     `${name} ${from}${money(tiers[0][1])} — Москва`,
@@ -415,6 +517,7 @@ for (let { id, name, sheet, tiers, ...item } of priceProducts) {
     {
       page: 'product',
       product: id,
+      sharePath: premium ? item.preview : undefined,
       priceSheet: sheet,
       up,
       crumb: name,
@@ -422,16 +525,16 @@ for (let { id, name, sheet, tiers, ...item } of priceProducts) {
         '@type': 'Product',
         name,
         description: lead,
-        image: abs('images/price/' + sheet + '.webp'),
+        image: abs(premium ? item.preview : 'images/price/' + sheet + '.webp'),
         brand: { '@type': 'Brand', name: site.name },
         ...(!tiers[0][2]
           ? {
-              offers: tiers.map(([size, price]) => ({
+              offers: tiers.map(([size, price], i) => ({
                 '@type': 'Offer',
                 name: size,
                 price,
                 priceCurrency: 'RUB',
-                url: abs(url),
+                url: abs(url + (tiers.length > 1 ? '?variant=' + i : '')),
               })),
             }
           : {
@@ -447,15 +550,84 @@ for (let { id, name, sheet, tiers, ...item } of priceProducts) {
   )
 }
 
-const filters = `<div class="filters"><div class="chips" aria-label="Вид изделия">${['Все изделия', ...categories].map((c, i) => `<button data-cat="${i ? c : ''}" aria-pressed="${!i}">${c}</button>`).join('')}</div><div class="find"><label>${icon('search', 18)}<input type="search" placeholder="Поиск" aria-label="Поиск по названию"></label><select aria-label="Сортировка" id="sort"><option value="">По умолчанию</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select></div></div>`
+const filters = `<div class="find"><label>${icon('search', 18)}<input type="search" placeholder="Поиск" aria-label="Поиск по каталогу"></label><select aria-label="Сортировка" id="sort"><option value="">По умолчанию</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select></div>`
 const empty = `<div class="empty" hidden><h3>Таких изделий пока нет</h3><p>Попробуйте другие условия или обсудите свой вариант с Татьяной.</p><button class="btn secondary" data-reset>Сбросить фильтры</button></div>`
+const covers = collections
+  .map((g, i) => {
+    const cover = itemById(g.cover)
+    const min = Math.min(
+      ...(g.themes ? g.themes.flatMap((t) => t[2]).map(itemById) : g.entries).map((p) => p.price),
+    )
+    return `<a class="collection" href="@@${g.url}"><div class="image">${pic(cover.pics[0], cover.alt, '', i < 2, '(max-width:760px) 44vw, (max-width:1150px) 30vw, 18vw')}</div><div class="collection-text"><h2>${e(g.name)}</h2><p>${e(g.caption)}</p><span>от ${money(min)} ${icon('arr', 19)}</span></div></a>`
+  })
+  .join('')
+const upcoming = `<section class="next-collections"><h2>В разработке</h2><ul>${groups
+  .filter((g) => g.upcoming)
+  .map((g) => `<li>${e(g.name)}</li>`)
+  .join('')}</ul></section>`
+const legacy = {
+  Букеты: 'zefirnye-bukety',
+  'В коробках': 'buket-v-korobochke',
+  Композиции: 'oranzhereya',
+  Наборы: 'mini-komplimenty',
+  'Новый год': 'tematicheskie-kompozicii',
+}
 page(
   'katalog/',
   'Каталог зефирных букетов и подарков с ценами в Москве',
-  'Букеты, цветочные коробки, зефир в кашпо, наборы и новогодние сюрпризы. Фотографии работ Татьяны, размеры и цены. Заказ через мессенджеры.',
-  `<section class="wrap inside">${top('Каталог', null, 'Каталог подарков')}${filters}${grid(catalog, 'data-catalog', true)}${empty}<a class="inline" href="@@ceny/">Все размеры и цены ${icon('arr')}</a></section>${pickPromo}`,
-  { page: 'catalog' },
+  'Выберите группу подарков из зефира. Букеты, оранжереи, коробочки, мини-комплименты и тематические композиции с ценами и примерами работ.',
+  `<section class="wrap inside">${crumb('Каталог')}<div class="catalog-head"><h1>Каталог подарков</h1>${filters}</div>
+ <div class="filters"><a class="inline" href="@@ceny/">Все размеры и цены ${icon('arr')}</a><button type="button" class="inline" data-toggle-all aria-expanded="false" aria-controls="all-works">Все изделия ${icon('down', 17)}</button></div>
+ <div data-collections data-legacy="${e(JSON.stringify(legacy))}"><div class="collections">${covers}</div>${upcoming}</div>
+ <div id="all-works" hidden>${grid(catalog, 'data-catalog')}${empty}</div>
+ </section>`,
+  {
+    page: 'catalog',
+    schema: {
+      '@type': 'ItemList',
+      itemListElement: collections.map((g, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: g.name,
+        url: abs(g.url),
+      })),
+    },
+  },
 )
+for (const g of collections) {
+  if (g.entries[0].url === g.url) continue
+  const up = ['Каталог', 'katalog/']
+  const entries = g.themes ? [...new Set(g.themes.flatMap((t) => t[2]))].map(itemById) : g.entries
+  const themeNav = g.themes
+    ? `<div class="chips theme-chips" role="group" aria-label="Праздники">${g.themes.map(([slug, name, ids], i) => `<button data-theme="${slug}" data-items="${ids.join(' ')}" aria-pressed="${!i}">${e(name)}</button>`).join('')}</div><p class="theme-note" hidden>Мужские букеты в разработке. К 23 февраля можно выбрать небольшой подарок к чаю.</p>`
+    : ''
+  const groupGrid = g.themes
+    ? `<div class="grid" data-themed>${entries.map((p, i) => card(p, i < 2, !g.entries.includes(p))).join('')}</div>`
+    : grid(entries, '', true)
+  const priceLink = `<a class="inline" href="@@ceny/">Все размеры и цены ${icon('arr', 18)}</a>`
+  page(
+    g.url,
+    g.name + (g.name.startsWith('Зефирные') ? '' : ' из зефира') + ' в Москве — цены и фото',
+    g.intro,
+    `<section class="wrap inside group-page">${top(g.name, up)}<p class="lead">${e(g.intro)}</p>${themeNav}${groupGrid}<div class="group-back"><a class="inline" href="@@katalog/">${icon('left', 18)} Все группы</a>${priceLink}</div></section>`,
+    {
+      page: 'collection',
+      photo: itemById(g.cover).pics[0],
+      up,
+      crumb: g.name,
+      schema: {
+        '@type': 'ItemList',
+        itemListElement: entries.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: p.name,
+          url: abs(p.url),
+        })),
+      },
+    },
+  )
+}
+
 page(
   'izbrannoe/',
   'Избранные подарки — мастерская Татьяны',
@@ -465,7 +637,7 @@ page(
 )
 const priceDetails = `<p>Для индивидуальной работы можно обсудить оттенки, вид цветов и упаковку. Стоимость изменений согласуем до заказа.</p><a class="inline" href="@@ceny/">Другие размеры и цены ${icon('arr', 17)}</a>`
 for (let p of products) {
-  const section = ['Каталог', 'katalog/'],
+  const section = parentSection(p),
     product = {
       name: p.name,
       description: p.lead,
@@ -479,9 +651,17 @@ for (let p of products) {
         ...(p.availability ? { availability: 'https://schema.org/' + p.availability } : {}),
       },
     }
-  const details = `<section class="wrap inside detail">${crumb(p.name, section)}<div class="product"><div class="gallery"><button class="main-photo" aria-label="Увеличить фотографию">${pic(p.pics[0], p.alt, 'large', true)}<span>${icon('zoom', 22)}</span></button><div class="thumbs">${p.pics.map((n, i) => thumb(n, p.alt + ' — фото ' + (i + 1), i)).join('')}</div></div>
-<div class="info"><span class="over">${e(p.category)}</span><h1>${e(p.name)}</h1><strong class="big-price">${money(p.price)}</strong><p>${e(p.lead)}</p><ul class="facts">${[
-    p.size,
+  if (p.tiers)
+    product.offers = p.tiers.map(([label, price], i) => ({
+      '@type': 'Offer',
+      name: label,
+      price,
+      priceCurrency: 'RUB',
+      url: abs(p.url + '?variant=' + i),
+    }))
+  const details = `<section class="wrap inside detail">${crumb(p.name, section)}<div class="product"><div class="gallery"><button class="main-photo" aria-label="Увеличить фотографию">${pic(p.pics[0], p.alt, 'large', true)}<span>${icon('zoom', 22)}</span></button>${p.id === 'greenhouse' ? '<p class="photo-size">На фото — оранжерея 21 см</p>' : ''}<div class="thumbs">${p.pics.map((n, i) => thumb(n, p.alt + ' — фото ' + (i + 1), i)).join('')}</div></div>
+<div class="info"><span class="over">${p.id === 'greenhouse' ? 'Сад в аквакоробочке' : e(p.group.name)}</span><h1>${e(p.name)}</h1>${p.tiers ? variantOptions(p) : `<strong class="big-price">${money(p.price)}</strong>`}<p>${e(p.lead)}</p><ul class="facts">${[
+    !p.tiers && p.size,
     p.extra,
     p.weight,
   ]
@@ -493,9 +673,9 @@ for (let p of products) {
 ${disclosure('Состав и хранение', `<p>${e(p.ingredients || 'Основа зефира — яблочное пюре или свежевыжатый сок, сахар, агар-агар и яичный белок или альбумин. Содержит яйцо.' + (p.id === 'squirrel' ? ' В наборе также есть печенье с начинкой из сгущёнки или белого шоколада.' : ''))}</p><p>${e(p.shelf || 'Уточните точный состав, другие аллергены, срок годности и условия хранения выбранного изделия у мастера до заказа.')}</p>${p.declaration ? `<a href="${e(p.declaration)}">Сведения о соответствии</a>` : ''}`)}
 ${disclosure(
   'Оформление и варианты',
-  priceDetails + (p.id === 'greenhouse' ? variantButtons('Оранжерея', greenhouseSizes) : ''),
+  priceDetails,
 )}${disclosure('Доставка и оплата', `<p>По Москве ориентир — 700 ₽. За МКАД и по России — по тарифам перевозчика. Дату, способ оплаты и общую сумму обсудим в чате.</p><a class="inline" href="@@kak-zakazat/">Узнать подробнее ${icon('arr', 17)}</a>`)}</div></div><div class="prose product-text"><h2>Об изделии</h2>${p.body.map((t) => `<p>${e(t)}</p>`).join('')}<a class="inline" href="@@blog/${p.category === 'Букеты' ? 'buket-ili-korobka' : 'kak-vybrat-podarok'}/">Как выбрать подарок ${icon('arr', 17)}</a></div></section>
-<dialog id="lightbox" aria-label="Фотографии изделия">${close}<button class="round prev" aria-label="Предыдущее фото">${icon('left')}</button><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="900" height="900" alt="${e(p.alt)}"><button class="round next" aria-label="Следующее фото">${icon('arr')}</button><span class="position"></span></dialog><div class="sticky-buy"><b>${money(p.price)}</b>${contactBtn('Заказать', 'primary', p.id)}</div>`
+<dialog id="lightbox" aria-label="Фотографии изделия">${close}<button class="round prev" aria-label="Предыдущее фото">${icon('left')}</button><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="900" height="900" alt="${e(p.alt)}"><button class="round next" aria-label="Следующее фото">${icon('arr')}</button><span class="position"></span></dialog><div class="sticky-buy"><b data-selected-price>${money(p.price)}</b>${contactBtn('Заказать', 'primary', p.id)}</div>`
   let similar = products
     .filter((q) => q !== p)
     .sort(
@@ -506,8 +686,8 @@ ${disclosure(
     .slice(0, 4)
   page(
     p.url,
-    `${p.name} — ${money(p.price)} | Зефирные подарки в Москве`,
-    `${p.lead} ${money(p.price)}.`,
+    `${p.name} — ${p.from ? 'от ' : ''}${money(p.price)} | Зефирные подарки в Москве`,
+    `${p.lead} Цена ${p.from ? 'от ' : ''}${money(p.price)}.`,
     details + more('Ещё идеи для подарка', similar),
     {
       page: 'product',
@@ -538,8 +718,8 @@ for (let [slug, t, tag, lead] of occasions) {
 page(
   'podbor/',
   'Подобрать подарок по поводу и бюджету — цветы из зефира',
-  'Три вопроса для выбора букета, композиции или небольшого зефирного подарка. Сравните цены и напишите мастеру.',
-  `<section class="wrap inside">${crumb('Подобрать подарок')}<div class="picker"><div><span class="over" id="progress">Подбор подарка</span><h1 tabindex="-1">Кому подарок?</h1><div id="options"></div><button hidden id="prev" class="inline">${icon('left')} Назад</button><noscript>${btn('katalog/', 'Открыть каталог')}</noscript></div>${pic('tulips-mini', 'Две коробочки тюльпанов', 'large', true)}</div><div id="results" hidden><p aria-live="polite" class="lead"></p>${grid(catalog)}<div class="buttons">${contactBtn('Обсудить свой вариант', 'primary')}<button class="btn secondary" data-again>Подобрать заново</button></div></div></section>`,
+  'Выберите повод и бюджет для букета, композиции или небольшого зефирного подарка. Сравните цены и напишите мастеру.',
+  `<section class="wrap inside">${crumb('Подобрать подарок')}<div class="picker"><div><span class="over" id="progress">Подбор подарка</span><h1 tabindex="-1">По какому поводу?</h1><div id="options"></div><button hidden id="prev" class="inline">${icon('left')} Назад</button><noscript>${btn('katalog/', 'Открыть каталог')}</noscript></div>${pic('tulips-mini', 'Две коробочки тюльпанов', 'large', true)}</div><div id="results" hidden><p aria-live="polite" class="lead"></p>${grid(catalog)}<div class="buttons">${contactBtn('Обсудить свой вариант', 'primary')}<button class="btn secondary" data-again>Подобрать заново</button></div></div></section>`,
   { page: 'picker', photo: 'tulips-mini' },
 )
 
@@ -589,7 +769,7 @@ page(
   'Как Татьяна Дубровская в Москве вручную создаёт цветы из зефира и подбирает оформление под ваш подарок.',
   editorial(
     'О мастерской',
-    `<h2>Меня зовут Татьяна Дубровская</h2><p>Я делаю зефирные букеты в Москве. Начинаю с вопроса о том, кому предназначен подарок. Иногда сразу понятно, какие нужны цветы. Иногда у нас есть только два оттенка и фотография любимой чашки.</p><p>Беру кондитерский мешок с насадкой и вывожу каждый лепесток вручную. Даже у двух роз из одной партии по-разному загибаются края. Из готовых цветов собираю букет или укладываю их в коробку.</p><p>В каталоге — примеры моих работ. Если понравилась форма одного букета и цвет другого, пришлите обе фотографии. Обсудим, как их объединить.</p>`,
+    `<h2>Меня зовут Татьяна Дубровская</h2><p>Я делаю зефирные букеты в Москве. Начинаю с вопроса о том, кому предназначен подарок. Иногда сразу понятно, какие нужны цветы. Иногда у нас есть только два оттенка и фотография любимой чашки.</p><p>Беру кондитерский мешок с насадкой и вывожу каждый лепесток вручную. Даже у двух роз из одной партии по-разному загибаются края. Из готовых цветов собираю букет или укладываю их в коробку.</p><p>${aboutCopy}</p>`,
     'peonies-2',
     'Детали зефирных пионов',
   ) +
@@ -620,46 +800,46 @@ page(
     `<h2>Давайте обсудим подарок</h2><p>Я в Москве, отправляю заказы и в другие города. Напишите, кому и к какой дате нужен подарок, какие оттенки вам нравятся.</p><a class="tel" href="${phone}" data-channel="phone">${site.phone}</a><div class="channels">${channelLinks()}</div>`,
     'planter',
     'Белые цветы в фигурном кашпо',
-    `<a class="inline" href="${site.vkPage}" target="_blank" rel="noopener">Сообщество ВКонтакте ${icon('up')}</a>`,
+    `<a class="inline" href="${site.vkPage}" target="_blank" rel="noopener">Сообщество ВКонтакте ${icon('up')}</a>${instagram ? `<div class="socials">${instagram}</div>` : ''}`,
   ),
   { photo: 'planter' },
 )
 const priceLine = (id, label, choice = 0) => {
   const p = catalog.find((q) => q.id === id)
   const [, amount, from] = p.tiers?.[choice] || ['', p.price]
-  return [label, amount, id, from]
+  return [label, amount, id, from, choice]
 }
 const prices = [
   [
-    'Букеты',
+    'Зефирные букеты',
     [
-      priceLine('roses-mini-5', 'Мини · 5 цветов, 15 см'),
-      priceLine('peonies', 'Классика · 9 цветов, 18 см'),
-      priceLine('bolshoy-buket', 'Большой букет · от 22 см'),
+      priceLine('roses-mini-5', 'Мини-букет · около 5 цветов, 15 см'),
+      priceLine('peonies', 'Классика · около 9 цветов, 18–20 см'),
+      priceLine('bolshoy-buket', 'Премиум · от 22 см'),
     ],
   ],
+  ['Зефирные оранжереи', greenhouseSizes.map(([n], i) => priceLine('greenhouse', n, i))],
   [
-    'Цветы в коробках',
+    'Букет в коробочке',
     [
-      priceLine('flowers-16', 'Коробочка · 16 см'),
-      priceLine('flowers-20', 'Коробочка · 20 см'),
+      priceLine('flowers-16', 'Прозрачная крышка · 16 см'),
+      priceLine('flowers-20', 'Прозрачная крышка · 20 см'),
       priceLine('roses-20', 'Розы с мишкой · 20 см'),
-      priceLine('tulips-mini', 'Тюльпаны мини'),
     ],
   ],
-  ['Оранжереи', greenhouseSizes.map(([n, v], i) => [n, v, i === 2 ? 'greenhouse' : null])],
   [
-    'Подарки к чаю',
+    'Мини-комплименты',
     [
+      ...moreTiers('zavitki', 'Завитки'),
+      priceLine('bonbonerka', 'Бонбоньерка'),
+      priceLine('tulips-mini', 'Тюльпаны мини'),
+      priceLine('v-gosti', 'Коробочка «В гости»'),
       priceLine('planter', 'Цветы в кашпо'),
       priceLine('squirrel', 'Белочка с орешками'),
-      priceLine('v-gosti', 'Коробочка «В гости»'),
-      priceLine('bonbonerka', 'Бонбоньерка'),
-      ...moreTiers('zavitki', 'Завитки'),
     ],
   ],
   [
-    'Новый год',
+    'Тематические композиции',
     [
       priceLine('sheep', 'Овечка под куполом'),
       priceLine('fir', 'Новогодняя ёлочка'),
@@ -680,11 +860,11 @@ page(
     .map(
       ([t, rows]) =>
         `<h2>${t}</h2>${rows
-          .map(([n, v, key, from]) => {
+          .map(([n, v, key, from, choice]) => {
             const p = catalog.find((q) => q.id === key),
               inside = `<span>${e(n)}</span><b>${from ? 'от ' : ''}${money(v)}</b>${icon('up', 17)}`
             return p
-              ? `<a href="@@${p.url}">${inside}</a>`
+              ? `<a href="@@${p.url}${p.tiers?.length > 1 ? '?variant=' + choice : ''}">${inside}</a>`
               : `<button data-order="" data-inquiry="${e(t + ' — ' + n + ', ' + money(v))}">${inside}</button>`
           })
           .join('')}`,

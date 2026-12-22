@@ -1,0 +1,6 @@
+{
+  "name": "zefir-fox",
+  "private": true,
+  "scripts": { "build": "node build.cjs", "test": "node tools/audit.mjs" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
