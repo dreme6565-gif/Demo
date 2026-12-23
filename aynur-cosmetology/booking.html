@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#faf7f1">
-  <meta name="description" content="Предварительный демонстрационный расчёт выбранных процедур. Никакие данные не отправляются.">
+  <meta name="description" content="Предварительный демонстрационный расчёт выбранных процедур. Готовое сообщение для обсуждения плана в WhatsApp.">
   <title>Ваш план · Айнур</title>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=care-gallery">
   <link rel="stylesheet" href="assets/site.css?v=care-gallery">
   <link rel="stylesheet" href="assets/gallery.css?v=care-static">
   <script defer src="assets/catalog.js"></script>
-  <script defer src="assets/site.js?v=care-static"></script>
+  <script defer src="assets/site.js?v=care-whatsapp"></script>
 
 
 </head>
@@ -27,7 +27,7 @@
 
   <section class="wrap page-intro gallery-interior-intro">
     <div><p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Калькулятор ухода</p><h1>Ваш план</h1></div>
-    <p>Здесь собраны выбранные процедуры. План хранится только в этом браузере, без контактов и отправки данных.</p>
+    <p>План сохраняется в этом браузере. По выбранным процедурам мы подготовим текст сообщения.</p>
   </section>
   <section class="wrap layout booking-layout" aria-labelledby="plan-title">
     <div class="catalog-main">
@@ -43,8 +43,10 @@
     <aside class="side-card">
       <p class="eyebrow">Демонстрационная сумма</p>
       <p class="sum" data-total>0 ₽</p>
-      <p>Это пример расчёта, а не цена к оплате. Копирование не отправляет заявку.</p>
-      <button type="button" class="pill primary" data-copy disabled>Скопировать черновик <span aria-hidden="true">↗</span></button>
+      <!-- Номер WhatsApp с кодом страны, только цифры. Пустое значение открывает выбор чата. -->
+      <a class="pill primary" data-whatsapp="" aria-describedby="whatsapp-hint" target="_blank" rel="noopener noreferrer" hidden>Обсудить план ухода <span aria-hidden="true">↗</span></a>
+      <p id="whatsapp-hint" hidden></p>
+      <div><button type="button" class="text-button" data-copy disabled>Скопировать сообщение</button></div>
       <button type="button" class="text-button" data-clear disabled>Очистить план</button>
       <p class="copy-status" data-copy-status role="status" aria-live="polite"></p>
       <div data-copy-fallback hidden><label for="draft">Текст черновика</label><textarea id="draft" rows="6" readonly></textarea></div>
