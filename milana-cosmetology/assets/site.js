@@ -26,6 +26,15 @@
   }
   let chosen=stored();
   const save=()=>{try{store?.setItem(key,JSON.stringify([...chosen]));}catch(_err){}};
+  function previewArrow(){
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    for(const [name,value] of Object.entries({class:'ui-arrow',width:'16',height:'16',viewBox:'0 0 16 16',fill:'none','aria-hidden':'true',focusable:'false'}))svg.setAttribute(name,value);
+    const path=document.createElementNS(ns,'path');
+    for(const [name,value] of Object.entries({d:'M4 12 12 4M5 4h7v7',stroke:'currentColor','stroke-width':'1.55','stroke-linecap':'round','stroke-linejoin':'round'}))path.setAttribute(name,value);
+    svg.append(path);
+    return svg;
+  }
   const page=document.body.dataset.page;
   const buttons=$$('[data-add]');
   const byId=new Map(catalog.services.map(x=>[x.id,x]));
@@ -140,7 +149,9 @@
           const a=document.createElement('a');
           // Internal service IDs are checked against the built local catalog.
           a.href='procedures/'+encodeURIComponent(item.id)+'.html';
-          a.textContent=item.title;
+          const label=document.createElement('span');
+          label.textContent=item.title;
+          a.append(label,previewArrow());
           row.append(a);
           return row;
         }));
