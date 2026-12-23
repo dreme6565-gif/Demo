@@ -224,4 +224,9 @@ p+p{margin-top:.7em}
   .service-row.with-image h3{font-size:.83rem}.catalog-list .service-price small{font-size:.65rem}
 }
 @media (max-width:350px){.hero .button,.contact .button{font-size:.8rem;padding-inline:.72rem}.hero-image{max-height:221px}.zones{gap:5px}.zones button{font-size:.75rem;padding-inline:.6rem}.service-row{gap:6px}.service-row h3{font-size:.87rem}.selection-dock .button{padding-inline:.65rem;font-size:.81rem}}
+/* Local menu swaps are live immediately; the brief entrance never hides content. */
+main.nav-enter{animation:menu-enter .18s ease-out}
+main.nav-enter>section:first-of-type{animation:menu-settle .18s ease-out}
+@keyframes menu-enter{from{opacity:.83}to{opacity:1}}
+@keyframes menu-settle{from{transform:translateY(4px)}to{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

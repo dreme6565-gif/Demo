@@ -290,32 +290,68 @@
     const cta=document.querySelector('.nav-cta[data-demo-preview]');
     if(cta)cta.setAttribute('href',page==='home'?'#contact':'./#contact');
   }
-  function jump(url,position,focus){
-    let target;
-    try{target=url.hash&&document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch(_err){}
-    if(target&&url.hash!=='#main'){
-      target.scrollIntoView({behavior:'auto',block:'start'});
-      if(focus){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
-    }else{
-      window.scrollTo({top:position||0,left:0,behavior:'auto'});
-      if(focus){const node=document.querySelector('main');node.setAttribute('tabindex','-1');node.focus({preventScroll:true});}
-    }
+  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let scrollFrame=0;
+  function cancelScroll(){
+    if(scrollFrame){window.cancelAnimationFrame(scrollFrame);scrollFrame=0;}
   }
-  function render(page,url,position,focus){
+  function focusTarget(node){
+    if(!node)return;
+    node.setAttribute('tabindex','-1');
+    node.focus({preventScroll:true});
+  }
+  function jump(url,position,focus,animate){
+    cancelScroll();
+    let target;
+    try{target=url.hash&&url.hash!=='#main'&&document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch(_err){}
+    const focusNode=target||document.querySelector('main');
+    const immediate=()=>{
+      if(target)target.scrollIntoView({behavior:'auto',block:'start'});
+      else window.scrollTo({top:position||0,left:0,behavior:'auto'});
+      if(focus)focusTarget(focusNode);
+    };
+    if(!animate||motion?.matches||!window.requestAnimationFrame||!window.cancelAnimationFrame||!window.getComputedStyle)return immediate();
+    const root=document.scrollingElement||document.documentElement;
+    const start=window.scrollY||0;
+    const padding=parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const desired=target?start+target.getBoundingClientRect().top-padding:position||0;
+    const end=Math.max(0,Math.min(desired,root.scrollHeight-root.clientHeight));
+    const distance=end-start;
+    if(Math.abs(distance)<2)return immediate();
+    const duration=Math.min(360,190+Math.abs(distance)*.08);
+    let begun;
+    const step=time=>{
+      if(motion?.matches){scrollFrame=0;return immediate();}
+      if(begun===undefined)begun=time;
+      const t=Math.min(1,(time-begun)/duration);
+      const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      window.scrollTo({top:start+distance*ease,left:0,behavior:'auto'});
+      if(t<1)scrollFrame=window.requestAnimationFrame(step);
+      else{scrollFrame=0;if(focus)focusTarget(focusNode);}
+    };
+    scrollFrame=window.requestAnimationFrame(step);
+  }
+  function render(page,url,position,focus,animate){
     if(document.body.dataset.page!==page){
       const inert=document.createElement('template');
       inert.innerHTML=templates.get(page);
       const next=inert.content.querySelector('main');
       if(!next){window.location.assign(url.href);return;}
       dispose();
+      if(animate&&!motion?.matches)next.classList?.add('nav-enter');
       document.querySelector('main').replaceWith(next);
       document.body.dataset.page=page;
       setHeader(page);
       const meta=metadata.get(page);document.title=meta.title;if($meta())$meta().content=meta.description;
       dispose=mountPage();
-    }
-    jump(url,position,focus);
+    }else if(!animate)document.querySelector('main')?.classList?.remove('nav-enter');
+    jump(url,position,focus,animate);
   }
+  // Manual scrolling or a newer navigation always takes over from the animation.
+  for(const event of ['wheel','touchstart','pagehide'])window.addEventListener(event,cancelScroll,{passive:true});
+  window.addEventListener('keydown',event=>{
+    if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ','Spacebar'].includes(event.key))cancelScroll();
+  });
   function remember(){try{history.replaceState({...history.state,localScroll:window.scrollY||0},'',window.location.href);}catch(_err){}}
   setHeader(initialPage);
   // A real href is retained so opening in another tab, navigating without JS, or detail pages remain native.
@@ -329,7 +365,7 @@
       remember();
       try{history.pushState({localScroll:0},'',url.href);}catch(_err){window.location.assign(url.href);return;}
     }
-    render(page,url,0,true);
+    render(page,url,0,true,true);
   });
   try{history.scrollRestoration='manual';}catch(_err){}
   window.addEventListener('popstate',event=>{
