@@ -118,10 +118,10 @@
     const result=$('[data-result-count]',scope);
     const figure=$('[data-filter-visual]',scope);
     const photos=Object.freeze({
-      all:['editorial-treatment','Иллюстрация уходовой сцены'],
-      face:['editorial-treatment','Иллюстрация ухода за лицом'],
-      body:['editorial-body','Иллюстрация ухода за телом'],
-      legs:['editorial-legs','Иллюстрация ухода за ногами']
+      all:['editorial-treatment-glass','Иллюстрация уходовой сцены'],
+      face:['editorial-treatment-glass','Иллюстрация ухода за лицом'],
+      body:['editorial-body-glass','Иллюстрация ухода за телом'],
+      legs:['editorial-legs-glass','Иллюстрация ухода за ногами']
     });
     let visualKey='all', visualRequest=0;
     const locationZones=()=>new Set(allowed((new URLSearchParams(location.search).get('zones')||'').split(','),validZones));
