@@ -133,25 +133,85 @@
       body:['editorial-body-glass','Иллюстрация ухода за телом'],
       legs:['editorial-legs-glass','Иллюстрация ухода за ногами']
     });
-    let visualKey='all', visualRequest=0;
+    let visualRequest=0;
+    const photoSizes='(max-width: 700px) 260px, (max-width: 850px) 42vw, 40vw';
+    const photoWidths={treatment:1200,body:1040,legs:1040};
+    const photoCache=new Map();
+    const initialPhoto=figure&&$('img',figure);
     const locationZones=()=>new Set(allowed((new URLSearchParams(location.search).get('zones')||'').split(','),validZones));
     let active=page==='home'?new Set(['face']):locationZones();
+    function getPhoto(file){
+      const existing=photoCache.get(file);
+      if(existing)return existing;
+      const source='./assets/'+file+'.webp';
+      const img=initialPhoto?.getAttribute('src')===source&&(!initialPhoto.complete||initialPhoto.naturalWidth)?initialPhoto:new Image();
+      const record={img,state:'loading',waiters:[]};
+      photoCache.set(file,record);
+      const settle=ok=>{
+        if(record.state==='ready'||record.state==='failed')return;
+        record.state=ok?'ready':'failed';
+        if(!ok)photoCache.delete(file);
+        for(const callback of record.waiters.splice(0))callback(ok?img:null);
+      };
+      const loaded=()=>{
+        if(record.state!=='loading')return;
+        if(!img.naturalWidth){settle(false);return;}
+        record.state='decoding';
+        // decode() makes the first paint of the detached image ready for the next tap.
+        try{
+          if(typeof img.decode==='function')img.decode().then(()=>settle(true),()=>settle(Boolean(img.naturalWidth)));
+          else settle(true);
+        }catch(_err){settle(Boolean(img.naturalWidth));}
+      };
+      img.addEventListener('load',loaded,{once:true});
+      img.addEventListener('error',()=>settle(false),{once:true});
+      if(img!==initialPhoto){
+        const kind=file.split('-')[1];
+        img.alt='';img.decoding='async';
+        img.sizes=photoSizes;
+        img.srcset='./assets/'+file+'-mobile.webp 820w, '+source+' '+photoWidths[kind]+'w';
+        img.src=source;
+      }else if(img.complete){
+        if(img.naturalWidth)loaded();else settle(false);
+      }else{
+        // The HTML image starts lazy; warming only once the hero is loaded is intentional.
+        img.loading='eager';
+      }
+      return record;
+    }
     function showPhoto(zone){
-      if(!figure||visualKey===zone)return;
-      visualKey=zone;
+      if(!figure)return;
       const serial=++visualRequest, [file,caption]=photos[zone];
       const current=$('img',figure), figcaption=$('figcaption',figure);
       const source='./assets/'+file+'.webp';
-      if(current.getAttribute('src')===source){figcaption.textContent=caption;return;}
-      const next=new Image();
-      next.decoding='async';next.alt='';
-      next.addEventListener('load',()=>{
-        if(serial!==visualRequest)return;
-        next.width=next.naturalWidth;next.height=next.naturalHeight;
-        next.className='photo-change';
-        current.replaceWith(next);figcaption.textContent=caption;
-      },{once:true});
-      next.src=source;
+      if(current.getAttribute('src')===source&&(!current.complete||current.naturalWidth)){figcaption.textContent=caption;return;}
+      const use=next=>{
+        if(!next||serial!==visualRequest)return;
+        const visible=$('img',figure);
+        if(next!==visible){
+          next.width=next.naturalWidth;next.height=next.naturalHeight;
+          next.className='photo-change';
+          visible.replaceWith(next); // keep the previous image visible until decoding succeeds
+        }
+        figcaption.textContent=caption;
+      };
+      const record=getPhoto(file);
+      if(record.state==='ready')use(record.img);
+      else if(record.state!=='failed')record.waiters.push(use);
+    }
+    if(figure){
+      let warmed=false;
+      const warm=()=>{
+        if(warmed)return;
+        warmed=true;
+        Object.values(photos).forEach(([file])=>getPhoto(file));
+      };
+      const hero=$('.hero-image img');
+      if(hero&&!hero.complete){
+        hero.addEventListener('load',warm,{once:true});
+        hero.addEventListener('error',warm,{once:true});
+        window.addEventListener('load',warm,{once:true});
+      }else warm();
     }
     function updateZone(){
       controls.forEach(button=>{
