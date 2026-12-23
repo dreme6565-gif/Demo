@@ -1,0 +1,207 @@
+(function(){
+  'use strict';
+  const catalog=window.CosmetologyDemoCatalog;
+  if(!catalog)return;
+  const $=(query,target=document)=>target.querySelector(query);
+  const $$=(query,target=document)=>Array.from(target.querySelectorAll(query));
+  const key='cosmetology-editorial-demo-v1-selection';
+  const knownIds=new Set(catalog.services.map(item=>item.id));
+  const validZones=new Set(Object.keys(catalog.zones));
+  const allowed=(ids,valid)=>Array.isArray(ids)?ids.filter(id=>typeof id==='string'&&valid.has(id)):[];
+  let store=null;
+  for(const name of ['localStorage','sessionStorage']){
+    try{
+      const candidate=window[name];
+      candidate.getItem(key);
+      // Verify this context can save, not merely read; storage may be disabled.
+      candidate.setItem(key+'-check','1');
+      candidate.removeItem(key+'-check');
+      store=candidate;
+      break;
+    }catch(_err){}
+  }
+  function stored(){
+    try{return new Set(allowed(JSON.parse(store?.getItem(key)||'[]'),knownIds));}
+    catch(_err){return new Set();}
+  }
+  let chosen=stored();
+  const save=()=>{try{store?.setItem(key,JSON.stringify([...chosen]));}catch(_err){}};
+  const page=document.body.dataset.page;
+  const buttons=$$('[data-add]');
+  const demoDialog=$('#demo-dialog');
+  const demoText=$('#demo-draft-copy');
+  const demoClose=$('#demo-dialog-close');
+  if(typeof demoDialog?.showModal==='function'&&demoText&&demoClose){
+    $$('[data-demo-preview]').forEach(trigger=>trigger.addEventListener('click',e=>{
+      e.preventDefault();
+      demoText.textContent=catalog.draft(catalog.quote([...chosen]).chosen);
+      if(!demoDialog.open)demoDialog.showModal();
+    }));
+    demoClose.addEventListener('click',()=>demoDialog.close());
+    demoDialog.addEventListener('click',e=>{if(e.target===demoDialog)demoDialog.close();});
+  }
+  const byId=new Map(catalog.services.map(x=>[x.id,x]));
+  const summary=$('#quote-summary');
+  const picked=$('#picked-services');
+  const total=$('#quote-total');
+  const clear=$('#clear-services');
+  const panel=$('#selection');
+  const dock=$('#selection-dock');
+  const dockCount=$('#dock-count');
+  const plural=(n,one,two,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?two:many;
+  let dockObserved=false;
+  function refreshDock(count){
+    if(!dock||!dockCount)return;
+    dock.hidden=!count;
+    dockCount.textContent='Выбрано: '+count;
+    dock.classList.toggle('is-near-selection',dockObserved);
+    document.body.classList.toggle('with-dock',count>0&&!dockObserved);
+  }
+  function pickRow(item){
+    const row=document.createElement('li');
+    const text=document.createElement('span');
+    text.textContent=item.title;
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='remove-item';
+    remove.textContent='×';
+    remove.setAttribute('aria-label','Убрать из запроса: '+item.title);
+    remove.addEventListener('click',()=>{
+      const index=[...picked.children].indexOf(row);
+      chosen.delete(item.id);
+      save();
+      refresh();
+      const next=picked.children[Math.max(0,Math.min(index,picked.children.length-1))]?.querySelector('button');
+      if(next)next.focus({preventScroll:true});
+      else panel?.focus({preventScroll:true});
+    });
+    row.append(text,remove);
+    return row;
+  }
+  function refresh(){
+    const result=catalog.quote([...chosen]);
+    const count=result.chosen.length;
+    buttons.forEach(button=>{
+      const id=button.dataset.add, item=byId.get(id);
+      if(!item)return;
+      const isOn=chosen.has(id);
+      button.setAttribute('aria-pressed',String(isOn));
+      button.setAttribute('aria-label',(isOn?'Убрать из запроса: ':'Добавить в запрос: ')+item.title);
+      const caption=$('[data-add-copy]',button);
+      if(caption)caption.textContent=isOn?'В запросе':'Добавить в запрос';
+      const shortCaption=$('[data-short-add]',button);
+      if(shortCaption)shortCaption.textContent=isOn?'Убрать':'Добавить';
+      const mark=$('[aria-hidden=true]',button);
+      if(mark)mark.textContent=isOn?'✓':'+';
+    });
+    if(summary)summary.textContent=count?('Выбрано '+count+' '+plural(count,'процедура','процедуры','процедур')+'.'):'Пока ничего не выбрано.';
+    if(picked){picked.replaceChildren(...result.chosen.map(pickRow));picked.hidden=!count;}
+    if(total)total.textContent=result.total===null?(count?'Уточняется':'Не рассчитана'):catalog.formatPrice(result.total);
+    if(clear)clear.disabled=!count;
+    refreshDock(count);
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.add;
+    if(!knownIds.has(id))return;
+    if(chosen.has(id))chosen.delete(id);else chosen.add(id);
+    save();refresh();
+  }));
+  clear?.addEventListener('click',()=>{
+    chosen.clear();save();refresh();panel?.focus({preventScroll:true});
+  });
+  const dockLink=dock&&$('a',dock);
+  if(paneledLink(dockLink))dockLink.addEventListener('click',()=>panel.focus({preventScroll:true}));
+  function paneledLink(a){return panel&&a&&a.getAttribute('href')==='#selection';}
+  if(panel&&'IntersectionObserver' in window){
+    new IntersectionObserver(entries=>{
+      dockObserved=Boolean(entries[0]?.isIntersecting);
+      refreshDock(chosen.size);
+    },{threshold:.12}).observe(panel);
+  }
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){chosen=stored();refresh();}});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&store){chosen=stored();refresh();}});
+
+  const scope=$('[data-filter-scope]');
+  if(scope){
+    const controls=$$('[data-filter]',scope);
+    const rows=$$('[data-card-zone]',scope);
+    const result=$('[data-result-count]',scope);
+    const figure=$('[data-filter-visual]',scope);
+    const photos=Object.freeze({
+      all:['editorial-treatment-glass','Иллюстрация уходовой сцены'],
+      face:['editorial-treatment-glass','Иллюстрация ухода за лицом'],
+      body:['editorial-body-glass','Иллюстрация ухода за телом'],
+      legs:['editorial-legs-glass','Иллюстрация ухода за ногами']
+    });
+    let visualKey='all', visualRequest=0;
+    const locationZones=()=>new Set(allowed((new URLSearchParams(location.search).get('zones')||'').split(','),validZones));
+    let active=page==='home'?new Set(['face']):locationZones();
+    function showPhoto(zone){
+      if(!figure||visualKey===zone)return;
+      visualKey=zone;
+      const serial=++visualRequest, [file,caption]=photos[zone];
+      const current=$('img',figure), figcaption=$('figcaption',figure);
+      const source='./assets/'+file+'.webp';
+      if(current.getAttribute('src')===source){figcaption.textContent=caption;return;}
+      const next=new Image();
+      next.decoding='async';next.alt='';
+      next.addEventListener('load',()=>{
+        if(serial!==visualRequest)return;
+        next.width=next.naturalWidth;next.height=next.naturalHeight;
+        next.className='photo-change';
+        current.replaceWith(next);figcaption.textContent=caption;
+      },{once:true});
+      next.src=source;
+    }
+    function updateZone(){
+      controls.forEach(button=>{
+        const zone=button.dataset.filter;
+        button.setAttribute('aria-pressed',String(zone==='all'?!active.size:active.has(zone)));
+      });
+      let visible=0;
+      for(const row of rows){
+        row.hidden=active.size>0&&!active.has(row.dataset.cardZone);
+        if(!row.hidden)visible++;
+      }
+      const labels=[...active].map(z=>catalog.zones[z]);
+      if(result)result.textContent=(labels.length?labels.join(', '):'Все зоны')+': '+visible+' '+plural(visible,'процедура','процедуры','процедур')+'.';
+      showPhoto(active.size===1?[...active][0]:'all');
+      if(page==='catalog'){
+        try{
+          const target=new URL(location.href);
+          if(active.size)target.searchParams.set('zones',[...active].join(','));else target.searchParams.delete('zones');
+          if(target.href!==location.href)history.replaceState(null,'',target);
+        }catch(_err){}
+      }
+    }
+    controls.forEach(button=>button.addEventListener('click',()=>{
+      const zone=button.dataset.filter;
+      if(zone==='all')active.clear();
+      else if(validZones.has(zone)){
+        if(page==='home')active=new Set([zone]);
+        else if(active.has(zone))active.delete(zone);
+        else active.add(zone);
+      }else return;
+      updateZone();
+    }));
+    if(page==='catalog')window.addEventListener('popstate',()=>{active=locationZones();updateZone();});
+    updateZone();
+  }
+
+  // Independent, one-shot reveals. Text and controls never wait for the art.
+  if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const images=new IntersectionObserver((entries,observer)=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('is-revealed');observer.unobserve(entry.target);
+      }
+    },{threshold:.12});
+    $$('[data-photo-reveal]').forEach(node=>images.observe(node));
+    const hero=$('.hero');
+    if(hero){
+      const light=new IntersectionObserver(entries=>hero.classList.toggle('has-light',entries[0].isIntersecting),{threshold:.04});
+      light.observe(hero);
+    }
+  }
+  document.documentElement.classList.remove('no-js');
+  refresh();
+})();
