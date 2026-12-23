@@ -1,7 +1,12 @@
 (function(){
   'use strict';
+  function mountPage(){
+  const cleanups=[];
+  let alive=true;
+  const listen=(target,type,callback,options)=>{target.addEventListener(type,callback,options);cleanups.push(()=>target.removeEventListener(type,callback,options));};
+  const watch=(callback,options)=>{const observer=new IntersectionObserver(callback,options);cleanups.push(()=>observer.disconnect());return observer;};
   const catalog=window.CosmetologyDemoCatalog;
-  if(!catalog)return;
+  if(!catalog)return ()=>{};
   const $=(query,target=document)=>target.querySelector(query);
   const $$=(query,target=document)=>Array.from(target.querySelectorAll(query));
   const key='cosmetology-editorial-demo-v1-selection';
@@ -32,13 +37,13 @@
   const demoText=$('#demo-draft-copy');
   const demoClose=$('#demo-dialog-close');
   if(typeof demoDialog?.showModal==='function'&&demoText&&demoClose){
-    $$('[data-demo-preview]').forEach(trigger=>trigger.addEventListener('click',e=>{
+    $$('[data-demo-preview]').forEach(trigger=>listen(trigger,'click',e=>{
       e.preventDefault();
       demoText.textContent=catalog.draft(catalog.quote([...chosen]).chosen);
       if(!demoDialog.open)demoDialog.showModal();
     }));
-    demoClose.addEventListener('click',()=>demoDialog.close());
-    demoDialog.addEventListener('click',e=>{if(e.target===demoDialog)demoDialog.close();});
+    listen(demoClose,'click',()=>demoDialog.close());
+    listen(demoDialog,'click',e=>{if(e.target===demoDialog)demoDialog.close();});
   }
   const byId=new Map(catalog.services.map(x=>[x.id,x]));
   const summary=$('#quote-summary');
@@ -113,13 +118,14 @@
   if(paneledLink(dockLink))dockLink.addEventListener('click',()=>panel.focus({preventScroll:true}));
   function paneledLink(a){return panel&&a&&a.getAttribute('href')==='#selection';}
   if(panel&&'IntersectionObserver' in window){
-    new IntersectionObserver(entries=>{
+    watch(entries=>{
+      if(!alive)return;
       dockObserved=Boolean(entries[0]?.isIntersecting);
       refreshDock(chosen.size);
     },{threshold:.12}).observe(panel);
   }
-  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){chosen=stored();refresh();}});
-  window.addEventListener('pageshow',e=>{if(e.persisted&&store){chosen=stored();refresh();}});
+  listen(window,'storage',e=>{if(e.key===key||e.key===null){chosen=stored();refresh();}});
+  listen(window,'pageshow',e=>{if(e.persisted&&store){chosen=stored();refresh();}});
 
   const scope=$('[data-filter-scope]');
   if(scope){
@@ -186,7 +192,7 @@
       const source='./assets/'+file+'.webp';
       if(current.getAttribute('src')===source&&(!current.complete||current.naturalWidth)){figcaption.textContent=caption;return;}
       const use=next=>{
-        if(!next||serial!==visualRequest)return;
+        if(!alive||!next||serial!==visualRequest)return;
         const visible=$('img',figure);
         if(next!==visible){
           next.width=next.naturalWidth;next.height=next.naturalHeight;
@@ -202,15 +208,15 @@
     if(figure){
       let warmed=false;
       const warm=()=>{
-        if(warmed)return;
+        if(warmed||!alive)return;
         warmed=true;
         Object.values(photos).forEach(([file])=>getPhoto(file));
       };
       const hero=$('.hero-image img');
       if(hero&&!hero.complete){
-        hero.addEventListener('load',warm,{once:true});
-        hero.addEventListener('error',warm,{once:true});
-        window.addEventListener('load',warm,{once:true});
+        listen(hero,'load',warm,{once:true});
+        listen(hero,'error',warm,{once:true});
+        listen(window,'load',warm,{once:true});
       }else warm();
     }
     function updateZone(){
@@ -244,13 +250,13 @@
       }else return;
       updateZone();
     }));
-    if(page==='catalog')window.addEventListener('popstate',()=>{active=locationZones();updateZone();});
+    if(page==='catalog')listen(window,'popstate',()=>{if(new URL(location.href).pathname.endsWith('/catalog.html')){active=locationZones();updateZone();}});
     updateZone();
   }
 
   // Independent, one-shot reveals. Text and controls never wait for the art.
   if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const images=new IntersectionObserver((entries,observer)=>{
+    const images=watch((entries,observer)=>{
       for(const entry of entries)if(entry.isIntersecting){
         entry.target.classList.add('is-revealed');observer.unobserve(entry.target);
       }
@@ -258,10 +264,86 @@
     $$('[data-photo-reveal]').forEach(node=>images.observe(node));
     const hero=$('.hero');
     if(hero){
-      const light=new IntersectionObserver(entries=>hero.classList.toggle('has-light',entries[0].isIntersecting),{threshold:.04});
+      const light=watch(entries=>hero.classList.toggle('has-light',entries[0].isIntersecting),{threshold:.04});
       light.observe(hero);
     }
   }
   document.documentElement.classList.remove('no-js');
   refresh();
+  return ()=>{alive=false;for(const cleanup of cleanups)cleanup();};
+  }
+  // The actual catalog and home files remain independently addressable. Their other
+  // main regions are present in inert templates, activated only for ordinary local links.
+  let dispose=mountPage();
+  const initialPage=document.body.dataset.page;
+  const main=document.querySelector('main');
+  const alternate=document.querySelector('template[data-local-page]');
+  if(!main||!alternate||!alternate.content||!['home','catalog'].includes(initialPage)||!window.history?.pushState)return;
+  const rootURL=new URL('./',window.location.href);
+  const homePath=rootURL.pathname;
+  const catalogPath=new URL('catalog.html',rootURL).pathname;
+  const templates=new Map([[initialPage,main.outerHTML],[alternate.dataset.localPage,alternate.innerHTML]]);
+  const metadata=new Map([[initialPage,{title:document.title,description:$meta()?.content||''}],[alternate.dataset.localPage,{title:alternate.dataset.title,description:alternate.dataset.description}]]);
+  const pageFor=url=>url.origin===rootURL.origin?(url.pathname===homePath||url.pathname===homePath+'index.html'?'home':url.pathname===catalogPath?'catalog':null):null;
+  const nav=()=>Array.from(document.querySelectorAll('.masthead nav a'));
+  function $meta(){return document.querySelector('meta[name="description"]');}
+  function setHeader(page){
+    const links=nav();
+    if(links.length===3){
+      links[0].setAttribute('href',page==='home'?'#main':'./');
+      links[1].setAttribute('href',page==='catalog'?'#main':'./catalog.html');
+      links[2].setAttribute('href',page==='home'?'#contact':'./#contact');
+      links.forEach((link,i)=>{if((page==='home'&&i===0)||(page==='catalog'&&i===1))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+    }
+    for(const brand of document.querySelectorAll('a.brand'))brand.setAttribute('href',page==='home'?'#main':'./');
+    // Demo nav CTA uses its own local dialog; preserve that trigger.
+    const cta=document.querySelector('.nav-cta[data-demo-preview]');
+    if(cta)cta.setAttribute('href',page==='home'?'#contact':'./#contact');
+  }
+  function jump(url,position,focus){
+    let target;
+    try{target=url.hash&&document.getElementById(decodeURIComponent(url.hash.slice(1)));}catch(_err){}
+    if(target&&url.hash!=='#main'){
+      target.scrollIntoView({behavior:'auto',block:'start'});
+      if(focus){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
+    }else{
+      window.scrollTo({top:position||0,left:0,behavior:'auto'});
+      if(focus){const node=document.querySelector('main');node.setAttribute('tabindex','-1');node.focus({preventScroll:true});}
+    }
+  }
+  function render(page,url,position,focus){
+    if(document.body.dataset.page!==page){
+      const inert=document.createElement('template');
+      inert.innerHTML=templates.get(page);
+      const next=inert.content.querySelector('main');
+      if(!next){window.location.assign(url.href);return;}
+      dispose();
+      document.querySelector('main').replaceWith(next);
+      document.body.dataset.page=page;
+      setHeader(page);
+      const meta=metadata.get(page);document.title=meta.title;if($meta())$meta().content=meta.description;
+      dispose=mountPage();
+    }
+    jump(url,position,focus);
+  }
+  function remember(){try{history.replaceState({...history.state,localScroll:window.scrollY||0},'',window.location.href);}catch(_err){}}
+  setHeader(initialPage);
+  // A real href is retained so opening in another tab, navigating without JS, or detail pages remain native.
+  document.addEventListener('click',event=>{
+    const a=event.target.closest?.('a[href]');
+    if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||a.hasAttribute('download')||a.hasAttribute('data-demo-preview')||(a.target&&a.target!=='_self'))return;
+    const url=new URL(a.href,window.location.href),page=pageFor(url);
+    if(!page)return;
+    event.preventDefault();
+    if(url.href!==window.location.href){
+      remember();
+      try{history.pushState({localScroll:0},'',url.href);}catch(_err){window.location.assign(url.href);return;}
+    }
+    render(page,url,0,true);
+  });
+  try{history.scrollRestoration='manual';}catch(_err){}
+  window.addEventListener('popstate',event=>{
+    const url=new URL(window.location.href),page=pageFor(url);
+    if(page)render(page,url,event.state?.localScroll||0,false);
+  });
 })();

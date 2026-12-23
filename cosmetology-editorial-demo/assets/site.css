@@ -5,7 +5,7 @@
 @font-face{font-family:Cormorant;src:url("./fonts/Cormorant-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
 :root{color-scheme:light;--cream:#faf7f2;--paper:#fffdfa;--petal:#ebd5ce;--soft:#f3e7e2;--coal:#322c2a;--taupe:#514240;--muted:#665753;--accent:#754b52;--line:#d7c6bf;--sun:#dfb7a5;--serif:Cormorant,Georgia,serif;--ease:cubic-bezier(.22,.62,.34,1);--edge:clamp(18px,5.25vw,104px)}
 *,*:before,*:after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:18px}
+html{scroll-behavior:auto;scroll-padding-top:18px}
 body{margin:0;color:var(--coal);background:var(--cream);font:400 16px/1.6 Manrope,Arial,sans-serif}
 html,body{min-width:0}
 ::selection{background:var(--petal);color:var(--coal)}
