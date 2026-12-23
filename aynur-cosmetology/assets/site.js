@@ -161,38 +161,4 @@
   root.classList.add('enhanced');
   renderSelection();
 
-  // A deliberately shallow spatial scene: native transforms, no model player or video.
-  const scene = $('[data-scene]');
-  if (!scene) return;
-  const art = $('.scene-art',scene);
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = window.matchMedia('(pointer: fine) and (hover: hover)');
-  let visible = !('IntersectionObserver' in window), frame = 0, x = 0, y = 0;
-  function paint() {
-    frame = 0;
-    art.style.setProperty('--tilt-x',x.toFixed(2) + 'deg');
-    art.style.setProperty('--tilt-y',y.toFixed(2) + 'deg');
-  }
-  function reset() { x = y = 0; if (frame) { cancelAnimationFrame(frame); frame = 0; } paint(); }
-  function activity() {
-    const active = visible && !document.hidden && !reduced.matches;
-    scene.classList.toggle('is-lit',active);
-    if (!active) reset();
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; activity(); },{threshold:.08});
-    observer.observe(scene);
-  }
-  scene.addEventListener('pointermove', event => {
-    if (!pointer.matches || event.pointerType !== 'mouse' || !scene.classList.contains('is-lit')) return;
-    const box = scene.getBoundingClientRect();
-    x = (0.5 - (event.clientY-box.top)/box.height) * 4;
-    y = ((event.clientX-box.left)/box.width - 0.5) * 5;
-    if (!frame) frame = requestAnimationFrame(paint);
-  },{passive:true});
-  scene.addEventListener('pointerleave',reset);
-  document.addEventListener('visibilitychange',activity);
-  reduced.addEventListener?.('change',activity);
-  window.addEventListener('pagehide',reset);
-  activity();
 })();
