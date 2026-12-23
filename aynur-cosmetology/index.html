@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#faf7f1">
-  <meta name="description" content="Демо-сайт косметолога Айнур: интерактивная карта зон ухода, каталог и калькулятор процедур.">
+  <meta name="description" content="Галерея ухода Айнур. Выберите зону на интерактивной карте, посмотрите процедуры и соберите план ухода.">
   <title>Косметология · Айнур</title>
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
-  <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="assets/gallery.css">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=care-gallery">
+  <link rel="stylesheet" href="assets/site.css?v=care-gallery">
+  <link rel="stylesheet" href="assets/gallery.css?v=care-gallery">
   <script defer src="assets/catalog.js"></script>
-  <script defer src="assets/site.js"></script>
-  
-  <script defer src="assets/gallery.js"></script>
+  <script defer src="assets/site.js?v=care-gallery"></script>
+
+  <script defer src="assets/gallery.js?v=care-gallery"></script>
 </head>
 <body>
   <a class="skip" href="#main">К содержимому</a>
@@ -24,27 +24,26 @@
     <a class="head-plan glass" href="booking.html"><span>Ваш план</span><span class="count" data-count aria-hidden="true">0</span></a>
   </header>
   <main id="main" tabindex="-1">
-    
-  <section class="gallery-hero" id="start" data-gallery-scene aria-labelledby="hero-title">
-    <picture class="gallery-hero-media" aria-hidden="true">
-      <source media="(max-width: 700px)" srcset="assets/images/gallery-hero-mobile.webp" width="784" height="980">
-      <img src="assets/images/gallery-hero.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async">
-    </picture>
-    <div class="gallery-hero-veil" aria-hidden="true"></div>
-    <div class="wrap gallery-hero-content">
-      <div class="gallery-hero-type">
-        <p class="eyebrow">Кабинет косметологии</p>
-        <h1 id="hero-title">Айнур</h1>
-        <p class="gallery-hero-sub">Галерея ухода</p>
-        <p class="gallery-hero-description">От знакомства с процедурами до своего плана ухода.</p>
-        <div class="gallery-actions">
-          <a class="pill primary" href="#gallery">Смотреть галерею <span aria-hidden="true">↓</span></a>
-          <a class="gallery-quiet-link" href="#atlas">Сразу к карте <span aria-hidden="true">↘</span></a>
-        </div>
+
+  <section class="wrap gallery-hero" id="start" aria-labelledby="hero-title">
+    <div class="gallery-hero-type">
+      <p class="eyebrow"><span class="hairline" aria-hidden="true"></span>Кабинет косметологии</p>
+      <h1 id="hero-title">Айнур</h1>
+      <p class="gallery-hero-sub">Галерея ухода</p>
+      <p class="gallery-hero-description">Познакомьтесь с процедурами и соберите свой план ухода.</p>
+      <div class="gallery-actions">
+        <a class="pill primary" href="#atlas">Собрать план <span aria-hidden="true">↘</span></a>
+        <a class="gallery-quiet-link" href="#gallery">К галерее <span aria-hidden="true">↓</span></a>
       </div>
+    </div>
+    <div class="gallery-hero-art">
+      <picture class="gallery-hero-media">
+        <source media="(max-width: 700px)" srcset="assets/images/gallery-hero-close.webp" width="784" height="632">
+        <img src="assets/images/gallery-hero.webp" alt="Скульптура из янтарного стекла" width="1600" height="900" fetchpriority="high" decoding="async">
+      </picture>
       <div class="gallery-hero-foot">
-        <span><i aria-hidden="true"></i> Демонстрационная версия</span>
-        <a href="about.html#optic">Рассмотреть 3D <span aria-hidden="true">↗</span></a>
+        <span>Демонстрационная версия</span>
+        <a class="gallery-quiet-link" href="about.html#optic">Скульптура в 3D <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -61,64 +60,68 @@
       </div>
       <span class="gallery-progress" aria-hidden="true"></span>
     </nav>
-    <section class="gallery-chapter gallery-face" id="face" data-gallery-scene aria-labelledby="face-title">
-      <figure class="gallery-frame " aria-hidden="true"><img src="assets/images/gallery-face.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
+    <section class="gallery-chapter gallery-face" id="face" aria-labelledby="face-title">
+      <figure class="gallery-frame" aria-hidden="true"><img src="assets/images/gallery-face.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
       <div class="gallery-face-copy">
         <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Лицо</p>
-        <h2 id="face-title">Уход за <em>лицом.</em></h2>
+        <h2 id="face-title">Уход за <em>лицом</em></h2>
         <p>Увлажнение, расслабляющий массаж или короткий базовый уход. Сравните варианты и выберите, с чего начать.</p>
         <ul class="gallery-directions"><li><a href="procedures/hydration.html">Увлажняющий уход <span aria-hidden="true">↗</span></a></li><li><a href="procedures/face-massage.html">Массаж лица <span aria-hidden="true">↗</span></a></li><li><a href="procedures/express-care.html">Экспресс-уход <span aria-hidden="true">↗</span></a></li></ul>
       </div>
-      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-lip" d="M-8 119C217 128 316 97 491 94C732 90 808 32 1022 38C1185 41 1252 55 1448 13L1448 164H-8Z"/><path class="fold-land" d="M-8 137C247 142 347 116 509 109C719 100 837 47 1038 52C1203 55 1292 66 1448 31L1448 164H-8Z"/><path class="fold-light" d="M-8 126C238 136 334 104 500 102C722 96 815 40 1031 44C1193 47 1267 58 1448 21"/></svg>
+      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-land" d="M-8 137C247 142 347 116 509 109C719 100 837 47 1038 52C1203 55 1292 66 1448 31L1448 164H-8Z"/><path class="fold-light" d="M-8 126C238 136 334 104 500 102C722 96 815 40 1031 44C1193 47 1267 58 1448 21"/></svg>
     </section>
-    <section class="gallery-chapter gallery-gesture" id="gesture" data-gallery-scene aria-labelledby="gesture-title">
-      <figure class="gallery-frame " aria-hidden="true"><img src="assets/images/gallery-hands.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
-      <div class="gallery-gesture-wash" aria-hidden="true"></div>
+    <section class="gallery-chapter gallery-gesture" id="gesture" aria-labelledby="gesture-title">
+      <figure class="gallery-frame" aria-hidden="true"><img src="assets/images/gallery-hands.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
       <div class="wrap gallery-gesture-copy">
         <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Шея и руки</p>
-        <h2 id="gesture-title">От шеи<br>до <em>кончиков</em><br>пальцев.</h2>
+        <h2 id="gesture-title">От шеи до <em>кончиков</em> пальцев</h2>
         <div class="gallery-gesture-detail">
           <p>Два отдельных направления ухода за кожей. Можно выбрать одно или добавить оба к своему плану.</p>
           <ul class="gallery-directions"><li><a href="procedures/neck-care.html">Уход за шеей и декольте <span aria-hidden="true">↗</span></a></li><li><a href="procedures/hands-care.html">Уход за руками <span aria-hidden="true">↗</span></a></li></ul>
         </div>
       </div>
-      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-lip" d="M-8 27C154 63 288 74 478 76C705 80 828 124 1025 116C1180 110 1285 78 1448 91L1448 164H-8Z"/><path class="fold-land" d="M-8 44C176 77 315 91 482 93C698 95 817 138 1029 130C1192 124 1299 99 1448 106L1448 164H-8Z"/><path class="fold-light" d="M-8 33C165 67 292 79 476 83C702 87 818 128 1029 122C1188 117 1288 86 1448 98"/></svg>
+      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-land" d="M-8 44C176 77 315 91 482 93C698 95 817 138 1029 130C1192 124 1299 99 1448 106L1448 164H-8Z"/><path class="fold-light" d="M-8 33C165 67 292 79 476 83C702 87 818 128 1029 122C1188 117 1288 86 1448 98"/></svg>
     </section>
-    <section class="gallery-chapter gallery-body" id="body-care" data-gallery-scene aria-labelledby="body-title">
+    <section class="gallery-chapter gallery-body" id="body-care" aria-labelledby="body-title">
       <div class="wrap gallery-body-inner">
         <div class="gallery-body-title">
           <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Тело и ноги</p>
-          <h2 id="body-title">Уход за <em>телом.</em></h2>
+          <h2 id="body-title">Уход за <em>телом</em></h2>
         </div>
-        <figure class="gallery-frame " aria-hidden="true"><img src="assets/images/gallery-body.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="gallery-frame" aria-hidden="true"><img src="assets/images/gallery-body.webp" width="716" height="537" alt="" loading="lazy" decoding="async"></figure>
         <div class="gallery-body-detail">
           <p>Увлажняющий уход за кожей тела и отдельный смягчающий уход за кожей ног.</p>
           <ul class="gallery-directions"><li><a href="procedures/body-care.html">Увлажняющий уход за телом <span aria-hidden="true">↗</span></a></li><li><a href="procedures/legs-care.html">Уход за кожей ног <span aria-hidden="true">↗</span></a></li></ul>
         </div>
       </div>
-      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-lip" d="M-8 121C231 113 339 70 550 72C732 74 829 126 1008 116C1197 104 1313 74 1448 31L1448 164H-8Z"/><path class="fold-land" d="M-8 134C232 127 352 85 552 85C737 84 846 140 1010 128C1206 115 1314 91 1448 51L1448 164H-8Z"/><path class="fold-light" d="M-8 127C228 119 346 77 554 77C735 79 837 132 1011 122C1202 110 1316 82 1448 43"/></svg>
+      <svg class="gallery-fold" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="fold-land" d="M-8 134C232 127 352 85 552 85C737 84 846 140 1010 128C1206 115 1314 91 1448 51L1448 164H-8Z"/><path class="fold-light" d="M-8 127C228 119 346 77 554 77C735 79 837 132 1011 122C1202 110 1316 82 1448 43"/></svg>
     </section>
-    <section class="gallery-atlas" id="atlas" data-zone-scope data-default-zone="face" data-gallery-scene aria-labelledby="atlas-title">
+    <section class="gallery-atlas" id="atlas" data-zone-scope data-default-zone="face" aria-labelledby="atlas-title">
       <div class="wrap gallery-atlas-layout">
         <div class="gallery-atlas-enter">
-          <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>Калькулятор ухода</p>
-          <h2 id="atlas-title">От зоны<br>к <em>плану.</em></h2>
-          <p>Выберите зону на силуэте или в списке. Добавьте процедуры, которые хотите обсудить.</p>
+          <div>
+            <p class="eyebrow"><span aria-hidden="true" class="hairline"></span>План процедур</p>
+            <h2 id="atlas-title">Карта <em>ухода</em></h2>
+          </div>
+          <p>Выберите зону на силуэте или в списке и добавьте в план процедуры, которые хотите обсудить.</p>
         </div>
-        <div class="gallery-figure">
-          <div class="figure-inner">
-            <img class="atlas-image" src="assets/images/atlas.webp" width="576" height="864" alt="Стилизованный силуэт с зонами косметического ухода" decoding="async" loading="lazy">
-            <div class="hotspots" role="group" aria-label="Точки на силуэте" data-interactive hidden><button type="button" class="hotspot glass hot-face" style="--hot-x:38%;--hot-y:10.5%" data-zone="face" aria-label="Лицо" aria-pressed="true"><span></span></button><button type="button" class="hotspot glass hot-neck" style="--hot-x:61%;--hot-y:16.5%" data-zone="neck" aria-label="Шея и декольте" aria-pressed="false"><span></span></button><button type="button" class="hotspot glass hot-hands" style="--hot-x:58.8%;--hot-y:49.3%" data-zone="hands" aria-label="Руки" aria-pressed="false"><span></span></button><button type="button" class="hotspot glass hot-body" style="--hot-x:47.5%;--hot-y:34%" data-zone="body" aria-label="Тело" aria-pressed="false"><span></span></button><button type="button" class="hotspot glass hot-legs" style="--hot-x:47%;--hot-y:71.5%" data-zone="legs" aria-label="Ноги" aria-pressed="false"><span></span></button></div>
+        <div class="gallery-map-picker">
+          <div class="zones atlas-zones" role="group" aria-label="Выбрать зону" data-interactive hidden><button type="button" aria-controls="atlas-services" data-zone="face" aria-pressed="true">Лицо</button><button type="button" aria-controls="atlas-services" data-zone="neck" aria-pressed="false">Шея и декольте</button><button type="button" aria-controls="atlas-services" data-zone="hands" aria-pressed="false">Руки</button><button type="button" aria-controls="atlas-services" data-zone="body" aria-pressed="false">Тело</button><button type="button" aria-controls="atlas-services" data-zone="legs" aria-pressed="false">Ноги</button></div>
+          <div class="gallery-figure">
+            <div class="figure-inner">
+              <img class="atlas-image" src="assets/images/atlas.webp" width="576" height="864" alt="Стилизованный силуэт с зонами косметического ухода" decoding="async" loading="lazy">
+              <div class="atlas-light" aria-hidden="true"></div>
+              <div class="hotspots" role="group" aria-label="Точки на силуэте" data-interactive hidden><button type="button" aria-controls="atlas-services" class="hotspot glass hot-face" style="--hot-x:38%;--hot-y:10.5%" data-zone="face" aria-label="Лицо" aria-pressed="true"><span></span></button><button type="button" aria-controls="atlas-services" class="hotspot glass hot-neck" style="--hot-x:61%;--hot-y:16.5%" data-zone="neck" aria-label="Шея и декольте" aria-pressed="false"><span></span></button><button type="button" aria-controls="atlas-services" class="hotspot glass hot-hands" style="--hot-x:58.8%;--hot-y:49.3%" data-zone="hands" aria-label="Руки" aria-pressed="false"><span></span></button><button type="button" aria-controls="atlas-services" class="hotspot glass hot-body" style="--hot-x:47.5%;--hot-y:34%" data-zone="body" aria-label="Тело" aria-pressed="false"><span></span></button><button type="button" aria-controls="atlas-services" class="hotspot glass hot-legs" style="--hot-x:47%;--hot-y:71.5%" data-zone="legs" aria-label="Ноги" aria-pressed="false"><span></span></button></div>
+            </div>
           </div>
         </div>
-        <div class="gallery-map-controls">
-          <div class="zones" role="group" aria-label="Выбрать зону" data-interactive hidden><button type="button" data-zone="face" aria-pressed="true">Лицо</button><button type="button" data-zone="neck" aria-pressed="false">Шея и декольте</button><button type="button" data-zone="hands" aria-pressed="false">Руки</button><button type="button" data-zone="body" aria-pressed="false">Тело</button><button type="button" data-zone="legs" aria-pressed="false">Ноги</button></div>
+        <div class="gallery-map-controls" id="atlas-services">
           <p class="eyebrow muted">Демо-прайс</p>
           <h3 data-zone-title>Лицо</h3>
           <p class="zone-hint" data-zone-hint>Увлажняющий уход, массаж или короткий сеанс базового ухода.</p>
-          
+
     <section data-panel="face" aria-label="Лицо">
-      
+
       <ul class="service-list"><li class="service-row">
       <a class="service-name" href="procedures/hydration.html">Увлажняющий уход<small>Мягкий косметический уход за кожей лица.</small></a>
       <span class="item-price">3 500 ₽</span>
@@ -134,7 +137,7 @@
     </li></ul>
     </section>
     <section data-panel="neck" hidden aria-label="Шея и декольте">
-      
+
       <ul class="service-list"><li class="service-row">
       <a class="service-name" href="procedures/neck-care.html">Уход за шеей и декольте<small>Увлажняющий уход за шеей и декольте.</small></a>
       <span class="item-price">2 900 ₽</span>
@@ -142,7 +145,7 @@
     </li></ul>
     </section>
     <section data-panel="hands" hidden aria-label="Руки">
-      
+
       <ul class="service-list"><li class="service-row">
       <a class="service-name" href="procedures/hands-care.html">Уход за руками<small>Косметический уход за кожей рук.</small></a>
       <span class="item-price">1 800 ₽</span>
@@ -150,7 +153,7 @@
     </li></ul>
     </section>
     <section data-panel="body" hidden aria-label="Тело">
-      
+
       <ul class="service-list"><li class="service-row">
       <a class="service-name" href="procedures/body-care.html">Увлажняющий уход за телом<small>Базовый уход за кожей тела.</small></a>
       <span class="item-price">4 200 ₽</span>
@@ -158,7 +161,7 @@
     </li></ul>
     </section>
     <section data-panel="legs" hidden aria-label="Ноги">
-      
+
       <ul class="service-list"><li class="service-row">
       <a class="service-name" href="procedures/legs-care.html">Уход за кожей ног<small>Смягчающий косметический уход.</small></a>
       <span class="item-price">2 300 ₽</span>
@@ -174,11 +177,11 @@
       </div>
     </section>
   </div>
-  <section class="gallery-finale" id="finish" data-gallery-scene aria-labelledby="next-title">
+  <section class="gallery-finale" id="finish" aria-labelledby="next-title">
     <div class="wrap gallery-finale-inner">
       <p class="eyebrow">Следующий шаг</p>
-      <h2 id="next-title">План остаётся <em>у вас.</em></h2>
-      <p>Выбранные процедуры сохраняются в этом браузере. Черновик можно скопировать: это не заявка и не запись.</p>
+      <h2 id="next-title">План остаётся <em>у вас</em></h2>
+      <p>План сохранится в этом браузере. Его можно скопировать для обсуждения со специалистом.</p>
       <div class="gallery-actions">
         <a class="pill light" href="booking.html">Посмотреть мой план <span aria-hidden="true">↗</span></a>
         <a class="gallery-quiet-link" href="services.html">Полный каталог <span aria-hidden="true">↗</span></a>
