@@ -1886,18 +1886,12 @@ dialog small {
 .special-photo {
   margin: 0;
 }
-.special-photo > div {
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 4vw, 56px);
-  border-radius: 22px;
-  background: #f7eae3;
-}
 .special-photo img {
   display: block;
-  width: min(100%, 270px);
+  width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: clamp(16px, 1.65vw, 24px);
+  background: #f7eae3;
 }
 .special-photo figcaption {
   font-size: 13px;
@@ -1975,12 +1969,9 @@ dialog small {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .special-photo > div {
-    padding: 18px;
-  }
-  .special-photo img {
-    width: clamp(145px, 44vw, 215px);
-    max-width: 100%;
+  .special-photo {
+    width: min(100%, 310px);
+    justify-self: center;
   }
   .special-order {
     justify-content: space-between;

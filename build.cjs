@@ -30,12 +30,14 @@ const specials = json('price-items')
 const moreCopy = json('small-copy')
 const priceProducts = specials.map(([id, name, tiers]) => {
   const details = moreCopy[id]
-  const preview = `images/price/${id}-thumb.webp`
+  const photo = id + '-illustration'
   if (
     !/^[a-z0-9-]+$/.test(id) ||
     !details?.lead ||
     !details.body?.length ||
-    !fs.existsSync('public/' + preview) ||
+    !['.webp', '-sm.webp', '-thumb.webp', '.avif', '-380.avif', '-600.avif'].every((suffix) =>
+      fs.existsSync('public/images/catalog/' + photo + suffix),
+    ) ||
     !tiers.length ||
     tiers.some(([label, price]) => !label || !Number.isInteger(price) || price <= 0)
   )
@@ -46,7 +48,7 @@ const priceProducts = specials.map(([id, name, tiers]) => {
     ...details,
     id,
     name,
-    preview,
+    pics: [photo],
     tiers,
     price: tiers[0][1],
     from: !!tiers[0][2] || tiers.length > 1,
@@ -110,7 +112,7 @@ fs.rmSync(out, { force: true, recursive: true })
 fs.cpSync('public', out, {
   recursive: true,
   filter: (f) =>
-    !/\.(jpg|png)$|\.DS_Store$|fonts\/(fonts\.css|.*-(latin|cyrillic)\.woff2)$|images\/price\/\d+\.webp$/.test(
+    !/\.(jpg|png)$|\.DS_Store$|fonts\/(fonts\.css|.*-(latin|cyrillic)\.woff2)$|images\/price$/.test(
       f,
     ),
 })
@@ -291,15 +293,11 @@ const contactBtn = (title = 'Написать мастеру', cls = 'secondary'
   `<button class="btn ${cls}" data-order="${key}">${key ? '' : icon('chat', 19)}${title}${key ? icon('arr') : ''}</button>`
 const fav = (p, cls = '') =>
   `<button type="button" class="round favorite ${cls}" data-fav="${p.id}" aria-pressed="false" aria-label="В избранное — ${e(p.name)}">${icon('heart', 22)}</button>`
-const croppedPhoto = (p, fast) =>
-  `<img src="@@${p.preview}" width="125" height="145" alt="${e(p.alt)}" ${fast ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
 const cardPhoto = (p, fast) =>
-  p.pics
-    ? pic(p.pics[0], p.alt, '', fast) +
-      (p.pics[1]
-        ? `<img class="alternate" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hover-src="${imagePath(p.pics[1], '.webp')}" data-hover-srcset="${webpSet(p.pics[1])}" sizes="${cardSizes}" alt="" aria-hidden="true" width="640" height="640" decoding="async">`
-        : '')
-    : croppedPhoto(p, fast)
+  pic(p.pics[0], p.alt, '', fast) +
+  (p.pics[1]
+    ? `<img class="alternate" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-hover-src="${imagePath(p.pics[1], '.webp')}" data-hover-srcset="${webpSet(p.pics[1])}" sizes="${cardSizes}" alt="" aria-hidden="true" width="640" height="640" decoding="async">`
+    : '')
 const card = (p, fast = false, hidden = false) =>
   `<article ${hidden ? 'hidden ' : ''}class="card" data-id="${p.id}" data-type="${e(p.group.name)}" data-price="${p.price}"><a class="image" href="@@${p.url}" aria-label="${e(p.name)}">${cardPhoto(p, fast)}</a>${fav(p)}<div class="meta">${e(p.size)}</div><h3><a href="@@${p.url}">${e(p.name)}</a></h3><div class="price-row"><b>${p.from ? 'от ' : ''}${money(p.price)}</b>${p.tiers?.length > 1 ? `<a href="@@${p.url}" class="inline">Выбрать ${icon('up', 16)}</a>` : `<button data-order="${p.id}">Заказать${icon('up', 16)}</button>`}</div></article>`
 const grid = (ps, attr = '', fast = false) =>
@@ -350,7 +348,6 @@ const config = {
       tags,
       from,
       alt,
-      preview,
       tiers,
       group,
       extra,
@@ -358,10 +355,8 @@ const config = {
       id,
       name,
       price,
-      img: pics?.[0],
-      preview:
-        preview ||
-        (pics && hasImage(pics[0], '-thumb.webp') ? 'images/catalog/' + pics[0] + '-thumb.webp' : undefined),
+      img: pics[0],
+      preview: hasImage(pics[0], '-thumb.webp') ? 'images/catalog/' + pics[0] + '-thumb.webp' : undefined,
       from,
       alt,
       url,
@@ -392,9 +387,7 @@ function page(url, title, description, content, options = {}) {
     root = url === '404.html' && production ? base.pathname : depth ? '../'.repeat(depth) : './',
     address = abs(url),
     hidden = options.hidden || !production,
-    share = options.sharePath
-      ? abs(options.sharePath)
-      : abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
+    share = abs('images/' + (options.photo ? 'catalog/' + options.photo : 'peonies-wide') + '.webp')
   const trail = [['Главная', ''], ...(options.up ? [options.up] : []), [options.crumb || title, url]]
   const crumbs = url
     ? schema({
@@ -502,7 +495,10 @@ for (const item of priceProducts) {
   const { id, name, tiers, lead, body, url } = item
   const up = parentSection(item)
   const from = tiers[0][2] || tiers.length > 1 ? 'от ' : ''
-  const figure = `<figure class="special-photo"><div>${croppedPhoto(item, true)}</div>${id === 'zavitki' ? '<figcaption>На фото — набор из 6 штук</figcaption>' : ''}</figure>`
+  const photo = item.pics[0]
+  const caption = id === 'zavitki' ? 'Иллюстрация набора из 6 штук' : 'Иллюстрация по работе мастерской'
+  const photoSizes = '(max-width:330px) calc(100vw - 32px), (max-width:760px) 310px, (max-width:1300px) 45vw, 600px'
+  const figure = `<figure class="special-photo">${pic(photo, item.alt, '', true, photoSizes)}<figcaption>${caption}</figcaption></figure>`
   const content = `<article class="wrap inside">${crumb(name, up)}<div class="special">${figure}<div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><p class="lead">${e(lead)}</p><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(item) + contactBtn('Заказать', 'primary', id) : variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div></div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
   page(
     url,
@@ -512,14 +508,14 @@ for (const item of priceProducts) {
     {
       page: 'product',
       product: id,
-      sharePath: item.preview,
+      photo,
       up,
       crumb: name,
       schema: {
         '@type': 'Product',
         name,
         description: lead,
-        image: abs(item.preview),
+        image: abs('images/catalog/' + photo + '.webp'),
         brand: { '@type': 'Brand', name: site.name },
         ...(!tiers[0][2]
           ? {
