@@ -272,6 +272,21 @@
   refresh();
   return ()=>{alive=false;for(const cleanup of cleanups)cleanup();};
   }
+  // Brief, compositor-only feedback replaces the browser's rectangular tap flash.
+  // Single delegated listener covers new local pages and existing detail pages.
+  const tapSelector='button:not(:disabled),.button,.masthead nav a,.brand,.text-link';
+  const tapAnimations=new WeakMap();
+  document.addEventListener('click',event=>{
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||
+       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const control=event.target.closest?.(tapSelector);
+    if(!control||control.disabled||control.getAttribute('aria-disabled')==='true'||typeof control.animate!=='function')return;
+    tapAnimations.get(control)?.cancel();
+    const animation=control.animate([
+      {transform:'scale(1.015)'},{transform:'scale(1.032)',offset:.33},{transform:'scale(1)'}
+    ],{duration:280,easing:'ease-out'});
+    tapAnimations.set(control,animation);
+  },{capture:true});
   // The actual catalog and home files remain independently addressable. Their other
   // main regions are present in inert templates, activated only for ordinary local links.
   let dispose=mountPage();
@@ -328,13 +343,13 @@
     const end=Math.max(0,Math.min(desired,root.scrollHeight-root.clientHeight));
     const distance=end-start;
     if(Math.abs(distance)<2)return immediate();
-    const duration=Math.min(360,190+Math.abs(distance)*.08);
+    const duration=Math.min(680,500+Math.abs(distance)*.075);
     let begun;
     const step=time=>{
       if(motion?.matches){scrollFrame=0;return immediate();}
       if(begun===undefined)begun=time;
       const t=Math.min(1,(time-begun)/duration);
-      const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      const ease=.5-.5*Math.cos(Math.PI*t);
       window.scrollTo({top:start+distance*ease,left:0,behavior:'auto'});
       if(t<1)scrollFrame=window.requestAnimationFrame(step);
       else{scrollFrame=0;if(focus)focusTarget(focusNode);}

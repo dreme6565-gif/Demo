@@ -224,11 +224,19 @@ p+p{margin-top:.7em}
   .service-row.with-image h3{font-size:.83rem}.catalog-list .service-price small{font-size:.65rem}
 }
 @media (max-width:350px){.hero .button,.contact .button{font-size:.8rem;padding-inline:.72rem}.hero-image{max-height:221px}.zones{gap:5px}.zones button{font-size:.75rem;padding-inline:.6rem}.service-row{gap:6px}.service-row h3{font-size:.87rem}.selection-dock .button{padding-inline:.65rem;font-size:.81rem}}
-/* Local menu swaps are live immediately; the brief entrance never hides content. */
-main.nav-enter{animation:menu-enter .18s ease-out}
-main.nav-enter>section:first-of-type{animation:menu-settle .18s ease-out}
-@keyframes menu-enter{from{opacity:.83}to{opacity:1}}
-@keyframes menu-settle{from{transform:translateY(4px)}to{transform:translateY(0)}}
+/* A route mounts immediately, then settles visibly without a blank/loading frame.
+   Animate the inner first-scene content, not the main transform or fixed dock. */
+main.nav-enter{animation:menu-enter .72s cubic-bezier(.22,.61,.36,1)}
+main.nav-enter>section:first-of-type>div.wrap{animation:menu-settle .72s cubic-bezier(.22,.61,.36,1)}
+@keyframes menu-enter{from{opacity:.64}to{opacity:1}}
+@keyframes menu-settle{from{transform:translateY(10px)}to{transform:translateY(0)}}
+/* Programmatic navigation focus should not draw a frame around an entire scene.
+   All interactive controls retain the original keyboard focus ring. */
+main[tabindex="-1"]:focus,section[tabindex="-1"]:focus{outline:none}
+a[href],button:not(:disabled){-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:no-preference){
+  :is(button:not(:disabled),.button,.masthead nav a,.brand,.text-link):active{transform:scale(1.025)}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Local request example; no live contact or sending. */
