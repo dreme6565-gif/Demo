@@ -4,7 +4,6 @@
   if(!catalog)return;
   const $=(query,target=document)=>target.querySelector(query);
   const $$=(query,target=document)=>Array.from(target.querySelectorAll(query));
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const key='milana-demo-selection-v3';
   const knownIds=new Set(catalog.services.map(item=>item.id));
   const validZones=new Set(Object.keys(catalog.zones));
@@ -170,16 +169,6 @@
     }));
     clearZone?.addEventListener('click',()=>{zones.clear();setZones();});
     setZones();
-  }
-
-  if('IntersectionObserver' in window&&!motion.matches){
-    const choreo=new IntersectionObserver(entries=>{
-      for(const e of entries)if(e.isIntersecting){
-        e.target.classList.add(e.target.hasAttribute('data-flow')?'flow-shine':'chapter-in');
-        choreo.unobserve(e.target);
-      }
-    },{threshold:.24});
-    $$('[data-flow], [data-reveal]').forEach(x=>choreo.observe(x));
   }
 
   document.documentElement.classList.remove('no-js');

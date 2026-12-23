@@ -3,34 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fcf8f6">
+  <meta name="theme-color" content="#fcfaf9">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Демонстрационный каталог косметологии Миланы. Карта ухода и калькулятор процедур.">
   <title>Процедуры · Милана</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
-  <link rel="preload" href="./assets/fonts/Manrope-regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg?v=6">
+  <link rel="preload" href="./assets/fonts/Manrope-regular.woff2" as="font" type="font/woff2" crossorigin>
   
-  <link rel="stylesheet" href="./assets/site.css">
-  <script defer src="./assets/catalog.js"></script>
-  <script defer src="./assets/site.js"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=6">
+  <script defer src="./assets/catalog.js?v=6"></script>
+  <script defer src="./assets/site.js?v=6"></script>
+  <script defer src="./assets/focus-motion.js?v=6"></script>
   
 </head>
 <body data-page="catalog">
   <a class="skip" href="#main">К содержанию</a>
   <header class="masthead">
-    <a class="brand" href="./index.html" aria-label="Милана, главная"><img src="./assets/mark.svg" alt="" width="34" height="34"><span>Милана<small>косметология</small></span></a>
+    <a class="brand" href="./index.html" aria-label="Милана, главная"><img src="./assets/mark.svg" alt="" width="24" height="24"><span>Милана<span class="brand-period">.</span></span></a>
     <nav aria-label="Основное меню"><a href="./index.html">Главная</a><a href="./catalog.html" aria-current="page">Процедуры</a><a href="./index.html#contact">Контакты</a></nav>
     <a class="pill nav-cta" href="https://t.me/milana_cosmo" target="_blank" rel="noopener noreferrer">Запись <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
-    <section class="page-intro section-shell" aria-labelledby="catalog-title">
-      <p class="kicker brow">Демо-каталог</p>
-      <h1 id="catalog-title">Процедуры<i>.</i></h1>
-      <p class="page-lead">Рассмотрите направления ухода и соберите список вопросов для Миланы.</p>
+    <section class="catalog-intro section-shell" aria-labelledby="catalog-title">
+      <div class="catalog-intro-copy">
+        <p class="kicker brow">Демо-каталог</p>
+        <h1 id="catalog-title">Процедуры<i>.</i></h1>
+        <p class="page-lead">Рассмотрите направления ухода и соберите список вопросов для Миланы.</p>
+        <a class="pill secondary" href="#procedures">Перейти к списку <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="catalog-cover lens-window" data-window><img src="./assets/focus-mist.webp" width="720" height="540" alt="" fetchpriority="high" decoding="async"><span class="brow lens-caption">В фокусе детали</span></div>
       <p class="demo-note"><span class="demo-dot" aria-hidden="true"></span> Это демонстрационный каталог. Услуги, цены и авторские иллюстрации приведены для примера; наличие и стоимость уточняйте у Миланы.</p>
     </section>
-    <section class="section-shell catalog-map" aria-label="Выбор зоны">
-      <div class="body-map " data-body-map>
+    <section class="catalog-atlas" aria-label="Выбор зоны">
+      <div class="section-shell catalog-map"><div class="body-map " data-body-map>
       <div class="map-figure">
         <img src="./assets/body-map.webp" width="660" height="990" loading="lazy" decoding="async" alt="Фарфоровая статуэтка: интерактивные зоны лица, тела и ног">
         <svg class="map-clips" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="catalog-map-clip-face" clipPathUnits="objectBoundingBox"><path d="M 270 191 C 287 183 295 177 295 160 L 294 145 C 291 139 284 135 281 124 C 277 124 274 119 274 112 C 259 104 262 82 268 71 C 271 53 280 45 289 39 C 292 21 314 18 327 24 C 340 21 351 33 352 44 C 364 50 369 62 369 74 C 378 92 368 108 360 112 C 361 118 357 124 352 126 C 350 136 346 141 343 146 L 343 160 C 343 176 351 183 370 192 Q 320 210 270 191 Z" transform="scale(0.001515151515 0.001010101010)"/></clipPath><clipPath id="catalog-map-clip-body" clipPathUnits="objectBoundingBox"><path d="M 270 191 Q 320 210 370 192 Q 390 194 403 200 C 421 214 421 242 421 274 C 422 303 422 324 429 346 C 444 371 446 408 451 437 L 459 474 Q 464 491 464 519 Q 462 550 446 563 Q 431 577 431 565 Q 434 556 442 547 Q 449 539 447 527 Q 441 545 436 540 Q 433 537 436 519 L 438 499 Q 441 480 436 467 C 420 426 402 392 396 360 L 383 280 C 377 303 367 333 370 348 C 374 371 402 405 409 451 L 412 484 Q 366 469 320 486 Q 274 470 223 484 C 222 453 232 417 245 389 C 255 371 266 354 267 347 Q 267 331 252 278 Q 246 322 240 351 C 239 384 215 429 199 463 Q 194 476 198 491 Q 201 508 201 533 Q 199 546 195 539 L 189 524 Q 186 538 196 548 Q 207 564 202 569 Q 192 568 179 551 L 171 529 Q 168 516 174 507 L 175 482 C 177 465 185 434 189 397 Q 194 365 204 344 C 211 320 214 287 214 258 Q 210 216 225 204 Q 241 194 270 191 Z" transform="scale(0.001515151515 0.001010101010)"/></clipPath><clipPath id="catalog-map-clip-legs" clipPathUnits="objectBoundingBox"><path d="M 223 484 Q 274 470 320 486 Q 366 469 412 484 C 411 530 401 562 393 603 Q 386 637 392 676 C 405 724 390 779 379 830 Q 375 849 375 864 Q 371 888 379 913 Q 391 932 392 950 Q 381 961 353 958 Q 344 956 345 944 L 346 911 Q 341 894 347 867 C 346 834 342 799 338 762 Q 334 730 338 695 Q 339 680 334 660 Q 329 632 329 595 Q 328 566 323 530 L 321 487 Q 319 482 316 490 Q 315 528 310 561 L 304 640 Q 302 667 296 687 Q 294 706 296 725 Q 298 751 290 789 Q 283 831 282 863 Q 282 880 285 899 Q 286 912 284 923 L 283 947 Q 280 962 263 960 Q 247 961 241 955 Q 240 942 248 926 Q 255 911 253 898 Q 252 882 255 864 C 253 841 249 813 243 778 Q 231 727 243 682 Q 248 650 243 619 C 240 597 233 566 229 541 Q 224 512 223 484 Z" transform="scale(0.001515151515 0.001010101010)"/></clipPath></defs></svg>
@@ -43,17 +48,12 @@
         <div class="zone-pills" role="group" aria-label="Зоны ухода"><button type="button" data-zone="face" aria-pressed="false">Лицо и шея</button><button type="button" data-zone="body" aria-pressed="false">Тело и руки</button><button type="button" data-zone="legs" aria-pressed="false">Ноги</button><button type="button" data-clear-zone aria-pressed="true">Все зоны</button></div>
         <p id="catalog-zone-state" class="map-live" data-zone-state role="status" aria-live="polite">Показаны все зоны.</p>
         
+        <a class="pill secondary" href="#procedures">К подборке <span aria-hidden="true">↓</span></a>
       </div>
-    </div>
+    </div></div>
     </section>
-    <div class="pearl-flow catalog" aria-hidden="true" data-flow>
-      <svg viewBox="0 0 1280 156" preserveAspectRatio="none" fill="none">
-        <defs><linearGradient id="t-catalog" x1="0%" y1="50%" x2="100%" y2="50%"><stop stop-color="#f8e9de" stop-opacity="0"/><stop offset=".37" stop-color="#f7ded6"/><stop offset=".65" stop-color="#e6c6d3"/><stop offset="1" stop-color="#f5e1e6" stop-opacity="0"/></linearGradient></defs>
-        <path d="M-78 102C164 165 339 3 566 48C826 100 785 164 1358 42" stroke="url(#t-catalog)" stroke-width="23" stroke-linecap="round" opacity=".58"/>
-        <path d="M-78 102C164 165 339 3 566 48C826 100 785 164 1358 42" stroke="#fff9f5" stroke-width="2" opacity=".86"/>
-      </svg><i class="flow-spark"></i></div>
     <section class="section-shell catalog-section" id="procedures" aria-labelledby="catalog-list-title">
-      <header class="section-head" data-reveal><p class="kicker brow">Каталог</p><h2 id="catalog-list-title">Подборка процедур.</h2><p data-result-count role="status" aria-live="polite">Показан весь каталог.</p></header>
+      <header class="section-head"><p class="kicker brow">Каталог</p><h2 id="catalog-list-title">Подборка <i>процедур.</i></h2><p data-result-count role="status" aria-live="polite">Показан весь каталог.</p></header>
       <div class="catalog-layout">
         <div class="treatment-grid" id="treatment-grid"><article class="treatment-card" data-card-zone="face">
       <a class="card-pic" href="./procedures/face-cleansing.html" tabindex="-1" aria-hidden="true"><img src="./assets/procedures/face-cleansing.webp" width="504" height="504" alt="" loading="lazy" decoding="async"><span class="pic-note brow">Иллюстрация</span><span class="pic-arrow" aria-hidden="true">↗</span></a>
@@ -141,13 +141,12 @@
       </div>
       <p class="medical-note">Имеются противопоказания. Необходима консультация специалиста.</p>
     </section>
-    <div class="pearl-flow catalog-end" aria-hidden="true" data-flow>
-      <svg viewBox="0 0 1280 156" preserveAspectRatio="none" fill="none">
-        <defs><linearGradient id="t-catalog-end" x1="0%" y1="50%" x2="100%" y2="50%"><stop stop-color="#f8e9de" stop-opacity="0"/><stop offset=".37" stop-color="#f7ded6"/><stop offset=".65" stop-color="#e6c6d3"/><stop offset="1" stop-color="#f5e1e6" stop-opacity="0"/></linearGradient></defs>
-        <path d="M-78 102C164 165 339 3 566 48C826 100 785 164 1358 42" stroke="url(#t-catalog-end)" stroke-width="23" stroke-linecap="round" opacity=".58"/>
-        <path d="M-78 102C164 165 339 3 566 48C826 100 785 164 1358 42" stroke="#fff9f5" stroke-width="2" opacity=".86"/>
-      </svg><i class="flow-spark"></i></div>
     <aside class="selection-dock" id="selection-dock" aria-label="Ваш список процедур" hidden><span id="dock-count" aria-live="polite">Выбрано 0</span><a class="pill primary" href="#selection">К запросу <span aria-hidden="true">↓</span></a></aside></main>
-  <footer class="footer"><a class="brand" href="./index.html" aria-label="Милана, главная"><img src="./assets/mark.svg" alt="" width="30" height="30"><span>Милана<small>косметология</small></span></a><span class="brow demo-label">Демо для согласования</span><a href="#main">Наверх <span aria-hidden="true">↑</span></a></footer>
+  <footer class="footer">
+      <div class="section-shell footer-inner">
+        <a class="footer-word" href="./index.html" aria-label="На главную, Милана">Милана<span>.</span></a>
+        <div class="footer-meta"><span>Косметология в Измайлове</span><span class="brow">Демо для согласования</span><a href="#main">Наверх <span aria-hidden="true">↑</span></a></div>
+      </div>
+    </footer>
 </body>
 </html>
