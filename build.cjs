@@ -316,7 +316,7 @@ const header = `<a href="#main" class="skip">К содержанию</a><header>
 const close = `<button class="round close" aria-label="Закрыть" data-close>${icon('cross')}</button>`
 const mobile = `<dialog id="mobile-menu">${close}${brand}<nav aria-label="Меню телефона">${links.join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@podbor/">Подобрать подарок</a><a href="@@izbrannoe/">Избранное</a></nav>${contactBtn('Написать мастеру', 'primary')}</dialog>`
 const phone = 'tel:' + site.phone.replace(/[^\d+]/g, '')
-const channelLinks = () =>
+const channelLinks = (highlight = '') =>
   [
     ['vk', 'ВКонтакте', site.vk],
     ['telegram', 'Telegram', site.telegram],
@@ -327,20 +327,51 @@ const channelLinks = () =>
     .filter((x) => x[2])
     .map(
       ([id, t, url]) =>
-        `<a target="_blank" rel="noopener noreferrer" data-channel="${id}" class="btn secondary" href="${e(url)}">${t} ${icon('up', 17)}</a>`,
+        `<a target="_blank" rel="noopener noreferrer" data-channel="${id}" class="btn ${id === highlight ? 'primary' : 'secondary'}" href="${e(url)}">${t} ${icon('up', 17)}</a>`,
     )
     .join('') +
   (!site.maxChat
     ? `<a class="btn secondary" target="_blank" rel="noopener noreferrer" href="${e(site.maxChannel)}">Канал MAX ${icon('up', 17)}</a>`
     : '')
-const order = `<dialog id="order" aria-labelledby="order-title">${close}<span class="over">Мастерская Татьяны Дубровской</span><h2 id="order-title">Обсудить заказ</h2><div class="selected" hidden><span class="order-thumb"><img src="@@fox.svg" alt="" width="76" height="76"></span><div><h3></h3><b></b></div></div><p>Скопируйте текст для чата или напишите своими словами. Добавьте дату и город доставки.</p><div class="template"><p id="message"></p><button class="inline" data-copy>${icon('copy', 17)}<span>Скопировать текст</span></button></div><div class="channels">${channelLinks()}</div><small>Заказ и оплата согласуются с Татьяной. Сообщение не отправляется автоматически.</small></dialog>`
+const wishes = `<div class="wishes">
+  <label class="wish-size">Желаемый размер
+    <input data-size placeholder="Например, 20 см" maxlength="60" autocomplete="off">
+  </label>
+  <label>Оттенки<input data-colours placeholder="Розовый и кремовый" maxlength="80" autocomplete="off"></label>
+  <label>Оформление<input data-wrap placeholder="Коробка с лентой" maxlength="100" autocomplete="off"></label>
+  <label class="wish-toggle"><input data-card type="checkbox" autocomplete="off">Добавить открытку</label>
+  <label class="wish-card" hidden>Текст открытки
+    <textarea data-greeting rows="2" maxlength="240" autocomplete="off" placeholder="Напишите пожелание и подпись"></textarea>
+  </label>
+</div>`
+const order = `<dialog id="order" aria-labelledby="order-title">
+  <div class="order-heading">${close}<h2 id="order-title">Обсудить заказ</h2></div>
+  <div class="order-body">
+    <div class="selected" hidden>
+      <span class="order-thumb"><img src="@@fox.svg" alt="" width="68" height="68"></span>
+      <div><h3></h3><b></b></div>
+    </div>
+    <p data-occasion hidden></p>
+    <p>Каждую композицию я делаю вручную. Пожелания можно указать здесь или обсудить в чате.</p>
+    <label class="order-format" hidden><span>Размер</span><select data-format autocomplete="off"></select></label>
+    ${wishes}
+    <details class="draft"><summary>Сообщение Татьяне</summary><p id="message"></p></details>
+    <button class="inline" data-copy>${icon('copy', 17)}<span aria-live="polite">Скопировать текст</span></button>
+    <p data-order-tip></p>
+    <div class="channels">${channelLinks('telegram')}</div>
+    <small>Сообщение отправляете вы. Дату, доставку и итоговую стоимость согласуем в чате.</small>
+  </div>
+</dialog>`
 const footer = `<footer><div class="wrap"><div class="footer-top"><div>${brand}<p>Москва · Отправка по России</p></div><nav>${links.slice(0, 3).join('')}<a href="@@podbor/">Подобрать подарок</a></nav><nav>${links.slice(3).join('')}<a href="@@podarki/">Подарки по поводу</a><a href="@@ceny/">Все цены</a></nav><div><a class="tel" data-channel="phone" href="${phone}">${site.phone}</a><div class="socials"><a href="${site.vkPage}" target="_blank" rel="noopener">ВКонтакте</a><a href="${site.maxChannel}" target="_blank" rel="noopener">Канал MAX</a>${instagram}</div></div></div><div class="fine"><span>© Татьяна Дубровская, 2026</span><a href="@@terms/">Условия заказа</a><a href="@@privacy/">Персональные данные</a>${production && site.metrika ? '<button data-cookies>Настройки аналитики</button>' : ''}</div></div></footer>`
 const config = {
   siteBase: base.href,
+  sizeGroups: collections.filter((g) => g.sizeChoices).map((g) => g.items),
+  occasions: collections.flatMap((g) => (g.themes || []).map(([slug, name, ids]) => ({ slug, name, ids }))),
   products: catalog.map(
     ({
       id,
       name,
+      size,
       price,
       pics,
       url,
@@ -354,6 +385,7 @@ const config = {
     }) => ({
       id,
       name,
+      size,
       price,
       img: pics[0],
       preview: hasImage(pics[0], '-thumb.webp') ? 'images/catalog/' + pics[0] + '-thumb.webp' : undefined,
@@ -489,8 +521,8 @@ const top = (title, up, head = title) => `${crumb(title, up)}<h1>${e(head)}</h1>
 
 const variantOptions = (p) =>
   `<fieldset class="variant-choices" data-choices="${p.id}"><legend>${p.id === 'greenhouse' ? 'Выберите размер' : 'Количество в коробочке'}</legend>${p.tiers.map(([label, price], i) => `<label><input type="radio" name="variant" value="${i}" ${!i ? 'checked' : ''}><span>${e(label)}</span><b>${money(price)}</b></label>`).join('')}</fieldset>`
-const variantButtons = (name, tiers) =>
-  `<div class="tiers">${tiers.map(([size, price, from]) => `<button data-order="" data-variant data-inquiry="${e(name + ' · ' + size + ', ' + (from ? 'от ' : '') + money(price))}"><span>${e(size)}</span><b>${from ? 'от ' : ''}${money(price)}</b> <span class="tier-cta">Заказать ${icon('chat', 18)}</span></button>`).join('')}</div>`
+const variantButtons = ({ id, tiers }) =>
+  `<div class="tiers">${tiers.map(([size, price, from]) => `<button data-order="${id}">><span>${e(size)}</span><b>${from ? 'от ' : ''}${money(price)}</b> <span class="tier-cta">Заказать ${icon('chat', 18)}</span></button>`).join('')}</div>`
 for (const item of priceProducts) {
   const { id, name, tiers, lead, body, url } = item
   const up = parentSection(item)
@@ -499,7 +531,7 @@ for (const item of priceProducts) {
   const caption = id === 'zavitki' ? 'Иллюстрация набора из 6 штук' : 'Иллюстрация по работе мастерской'
   const photoSizes = '(max-width:330px) calc(100vw - 32px), (max-width:760px) 310px, (max-width:1300px) 45vw, 600px'
   const figure = `<figure class="special-photo">${pic(photo, item.alt, '', true, photoSizes)}<figcaption>${caption}</figcaption></figure>`
-  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special">${figure}<div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><p class="lead">${e(lead)}</p><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(item) + contactBtn('Заказать', 'primary', id) : variantButtons(name, tiers)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div></div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
+  const content = `<article class="wrap inside">${crumb(name, up)}<div class="special">${figure}<div><span class="over">Подарки на заказ</span><h1>${e(name)}</h1><p class="lead">${e(lead)}</p><div class="special-order"><h2>${tiers.length > 1 ? 'Варианты и цены' : 'Стоимость'}</h2>${fav({ id, name }, 'outline')}</div>${tiers.length > 1 ? variantOptions(item) + contactBtn('Заказать', 'primary', id) : variantButtons(item)}<p>Дату и оформление можно обсудить с Татьяной в чате.</p>${disclosure('Состав и хранение', `<p>${e(item.ingredients || 'Состав и аллергены выбранного варианта уточните у мастера до заказа. В основе зефира есть яичный белок или альбумин.')}</p>${item.weight ? '<p>' + e(item.weight) + '</p>' : ''}<p>${e(item.shelf || 'Уточните срок годности и условия хранения до заказа.')}</p>${item.declaration ? '<a href="' + e(item.declaration) + '">Сведения о соответствии</a>' : ''}`)}<a class="inline" href="@@kak-zakazat/">Условия доставки ${icon('arr')}</a></div></div><div class="prose product-text"><h2>Об изделии</h2>${body.map((t) => `<p>${e(t)}</p>`).join('')}</div></article>`
   page(
     url,
     `${name} ${from}${money(tiers[0][1])} — Москва`,
@@ -589,7 +621,14 @@ for (const g of collections) {
   const up = ['Каталог', 'katalog/']
   const entries = g.themes ? [...new Set(g.themes.flatMap((t) => t[2]))].map(itemById) : g.entries
   const themeNav = g.themes
-    ? `<div class="chips theme-chips" role="group" aria-label="Праздники">${g.themes.map(([slug, name, ids], i) => `<button data-theme="${slug}" data-items="${ids.join(' ')}" aria-pressed="${!i}">${e(name)}</button>`).join('')}</div><p class="theme-note" hidden>Мужские букеты в разработке. К 23 февраля можно выбрать небольшой подарок к чаю.</p>`
+    ? `<div class="chips theme-chips" role="group" aria-label="Праздники">${g.themes
+        .map(([slug, name, ids, title, description], i) =>
+          `<button data-theme="${slug}" data-items="${ids.join(' ')}" data-title="${e(title)}" data-description="${e(description)}" aria-pressed="${!i}">${e(name)}</button>`)
+        .join('')}</div>
+      <div class="theme-copy" aria-live="polite" aria-atomic="true">
+        <h2>${e(g.themes[0][3])}</h2><p>${e(g.themes[0][4])}</p>
+        <p class="theme-note" hidden>Мужские букеты пока в разработке.</p>
+      </div>`
     : ''
   const groupGrid = g.themes
     ? `<div class="grid" data-themed>${entries.map((p, i) => card(p, i < 2, !g.entries.includes(p))).join('')}</div>`
@@ -634,6 +673,7 @@ const mixer = `<dialog id="mix" aria-labelledby="mix-title">
       <p class="mix-tip">Выберите хотя бы две работы. Если хотите, отметьте, что взять из каждой.</p>
       <div class="mix-tools" hidden><button type="button" class="inline" data-toggle-choices>Снять выбор со всех работ</button></div>
       <div class="mix-list"></div>
+      ${wishes}
       <label class="mix-note">Комментарий <span>необязательно</span>
         <textarea maxlength="180" rows="2" placeholder="Например, хочется пионы в круглой коробке, без ленты" autocomplete="off"></textarea>
       </label>
@@ -960,7 +1000,7 @@ page(
     ],
     [
       'Связь с мастером',
-      'При переходе на сторонний сервис применяются его правила обработки данных. Ссылка может содержать подготовленный текст с названием изделия, ценой и адресом страницы. Вы сами отправляете сообщение. В черновик индивидуального заказа также попадут ваши пожелания. Они передаются мессенджеру при переходе по ссылке. Не указывайте в них личные данные.',
+      'При переходе на сторонний сервис применяются его правила обработки данных. Ссылка может содержать подготовленный текст с названием изделия, ценой и адресом страницы. Вы сами отправляете сообщение. Указанные вами пожелания и текст открытки передаются мессенджеру при переходе по ссылке с черновиком. В ссылке на подборку работ этих данных нет. Не указывайте в пожеланиях личные данные.',
     ],
     [
       'Аналитика',

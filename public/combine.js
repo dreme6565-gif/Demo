@@ -8,7 +8,8 @@
   const next = $('[data-mix-next]', panel)
   const title = $('#mix-title')
   const toggle = $('[data-toggle-choices]', panel)
-  const note = $('textarea', panel)
+  const note = $('.mix-note textarea', panel)
+  const wishesForm = setupWishes(panel)
   const text = $('#mix-message')
   const copyLabel = $('[data-copy-mix] span')
   const details = { c: 'Цвет', f: 'Форма', b: 'Вид цветов', k: 'Композиция', s: 'Размер', u: 'Упаковка' }
@@ -149,7 +150,10 @@
     saved = ids
     for (const id of previous) if (!saved.includes(id)) choiceState.delete(id)
     for (const id of ids) if (!choiceState.has(id)) choiceState.set(id, { on: true, keys: new Set() })
-    if (!ids.length) note.value = ''
+    if (!ids.length) {
+      note.value = ''
+      wishesForm.reset()
+    }
     const prompt = $('.mix-prompt')
     prompt.hidden = !ids.length
     $('.more-saved', $('[data-personal]')).hidden = !ids.length
@@ -200,21 +204,16 @@
     )
     const link = ideaURL(selection)
     const online = location.protocol !== 'file:'
-    const wishes = note.value.trim()
+    const wishes = [wishesForm.text(), note.value.trim()].filter(Boolean).join('\n\n')
     const question = 'Подскажите, получится ли так сделать и сколько будет стоить такой букет?'
     const compose = (examples) =>
       [hello, examples, wishes, online ? 'Моя подборка с фотографиями\n' + link : '', question]
         .filter(Boolean)
         .join('\n\n')
     const full = compose(lines.join('\n'))
-    const draftURL = (url, body) => {
-      const u = new URL(url)
-      u.searchParams.set('text', body)
-      return u.href
-    }
     // Keep chat links short on mobile. Even the compact draft includes the complete visual selection.
     const chatLinks = messengers.filter((m) => ['telegram', 'whatsapp'].includes(m.channel))
-    const tooLong = (msg) => chatLinks.some((m) => draftURL(m.base, msg).length > 2000)
+    const tooLong = (msg) => chatLinks.some((m) => draftURL(m.base, msg).length > maxDraftLength)
     const compact = [
       'Здравствуйте, Татьяна! Можно собрать один букет по этим примерам?',
       link,

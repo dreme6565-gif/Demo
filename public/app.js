@@ -1,7 +1,7 @@
 'use strict'
 const $ = (sel, parent = document) => parent.querySelector(sel),
   all = (sel, parent = document) => Array.from(parent.querySelectorAll(sel))
-const { products, telegram, wa, counter, siteBase } = JSON.parse($('#app-data').textContent)
+const { products, telegram, wa, counter, siteBase, sizeGroups, occasions } = JSON.parse($('#app-data').textContent)
 const { root, page, product } = document.body.dataset
 const findProduct = (id) => products.find((p) => p.id === id)
 const fmt = (n) => Intl.NumberFormat('ru-RU', { useGrouping: 'always' }).format(n) + ' ₽'
@@ -138,49 +138,135 @@ all('dialog').forEach((d) => {
 })
 let inquiry = '',
   orderId = ''
+
+// Both dialogs use the same fields. Free text belongs only in the chat draft.
+function setupWishes(panel) {
+  const size = $('[data-size]', panel)
+  const colours = $('[data-colours]', panel)
+  const wrap = $('[data-wrap]', panel)
+  const card = $('[data-card]', panel)
+  const greeting = $('[data-greeting]', panel)
+  const showCard = () => (greeting.parentElement.hidden = !card.checked)
+  card.addEventListener('input', showCard)
+  return {
+    size,
+    reset() {
+      for (const field of [size, colours, wrap, greeting]) field.value = ''
+      card.checked = false
+      showCard()
+    },
+    text() {
+      const line = (label, field) => field.value.trim() && label + ' — ' + field.value.trim()
+      const postcard = greeting.value.trim()
+        ? 'Текст открытки\n«' + greeting.value.trim() + '»'
+        : 'Добавьте, пожалуйста, открытку. Текст пришлю позже.'
+      return [
+        !size.parentElement.hidden && line('Размер', size),
+        line('Оттенки', colours),
+        line('Оформление', wrap),
+        card.checked && postcard,
+      ].filter(Boolean).join('\n')
+    },
+  }
+}
+function draftURL(url, message) {
+  const target = new URL(url)
+  target.searchParams.set('text', message)
+  return target.href
+}
+const maxDraftLength = 4000
+const orderWishes = setupWishes(order)
+const format = $('[data-format]', order)
+const chats = [
+  ['telegram', telegram, 'Telegram'],
+  ['whatsapp', wa, 'WhatsApp'],
+].filter(([, url]) => url)
+function orderFormats(item) {
+  if (!item) return []
+  if (item.tiers?.length > 1)
+    return item.tiers.map(([label, price], index) => ({ item, label, price, index }))
+  const ids = sizeGroups.find((group) => group.includes(item.id))
+  return (ids || [item.id]).map((id) => {
+    const p = findProduct(id)
+    return { item: p, label: p.tiers?.[0]?.[0] || p.size, price: p.price }
+  })
+}
 function openOrder(button) {
   if (menu.open) menu.close()
-  const p = findProduct(button.dataset.order)
-  orderId = p?.id || (button.hasAttribute('data-variant') ? product : '')
-  let msg = 'Здравствуйте, Татьяна! '
+  const p = findProduct(button.dataset.order || (button.dataset.inquiry ? '' : product))
   const block = $('.selected', order)
   block.hidden = !p
-  if (p) {
-    $('.order-thumb img', block).src = root + (p.preview || 'images/catalog/' + p.img + '-sm.webp')
-    $('h3', block).textContent = p.name
-    const variantIndex =
-      p.tiers?.length > 1 && variants?.dataset.choices === p.id
-        ? $('input:checked', variants).value
-        : undefined
-    const selected = p.tiers?.[variantIndex]
-    const price = selected ? selected[0] + ' · ' + fmt(selected[1]) : (p.from ? 'от ' : '') + fmt(p.price)
-    $('b', block).textContent = price
-    msg += `Подскажите, можно ли заказать ${p.name.includes('«') ? p.name : '«' + p.name + '»'} (${price})?`
-    const link = new URL(p.url, siteBase)
-    if (selected) link.searchParams.set('variant', variantIndex)
-    if (location.protocol !== 'file:') msg += ' ' + link.href
-  } else if (button.dataset.inquiry) {
-    msg += `Хочу уточнить детали заказа. Выбранный вариант — ${button.dataset.inquiry}.`
-    if (location.protocol !== 'file:' && button.hasAttribute('data-variant'))
-      msg += ' ' + $('link[rel=canonical]').href
-  } else msg += inquiry || 'Помогите, пожалуйста, подобрать подарок из зефира.'
-  $('#message').textContent = msg
-  $('[data-copy] span').textContent = 'Скопировать текст'
-  for (const [key, url] of [
-    ['telegram', telegram],
-    ['whatsapp', wa],
-  ]) {
-    const a = $(`[data-channel="${key}"]`, order)
-    if (a && url) {
-      const target = new URL(url)
-      target.searchParams.set('text', msg)
-      a.href = target.href
+  orderWishes.reset()
+  $('.draft', order).open = false
+  const options = orderFormats(p)
+  const selectedTier = p?.tiers?.length > 1 && variants?.dataset.choices === p.id
+    ? Number($('input:checked', variants).value) : 0
+  const initial = options.findIndex((o) => o.item === p && (o.index ?? 0) === selectedTier)
+  format.parentElement.hidden = options.length < 2
+  $('span', format.parentElement).textContent = p?.id === 'zavitki' ? 'Количество в коробочке' : 'Размер и вариант'
+  format.replaceChildren(...options.map(({ item, label, price, index }, i) => {
+    const size = label.split(' · ').at(-1)
+    if (index != null) return new Option(label + ' — ' + fmt(price), String(i))
+    const name = item.name.replace(/^Букет «(.+)»$/, '$1')
+    return new Option(name + ' · ' + size, String(i))
+  }), new Option('Свой вариант', 'custom'))
+  format.selectedIndex = initial
+  const occasionSlug = button.closest('[data-themed]')
+    ? $('[data-theme][aria-pressed=true]').dataset.theme
+    : p?.id === product ? new URLSearchParams(location.search).get('theme') : null
+  const occasion = occasions.find((t) => t.slug === occasionSlug && t.ids.includes(p?.id))
+  const occasionLine = occasion ? 'Повод — ' + occasion.name : ''
+  $('[data-occasion]', order).textContent = occasionLine
+  $('[data-occasion]', order).hidden = !occasion
+  let choice = options[initial]
+  function updateOrder() {
+    const custom = format.value === 'custom' || (options.length === 1 && !!orderWishes.size.value.trim())
+    orderWishes.size.parentElement.hidden = options.length > 1 && !custom
+    orderWishes.size.placeholder =
+      p?.id === 'zavitki' ? 'Например, 10 штук' : p && !custom ? 'Как в примере' : 'Например, 20 см'
+    // A custom size keeps the last selected design as the reference.
+    if (!custom) choice = options[format.selectedIndex]
+    const item = choice?.item
+    orderId = item?.id || ''
+    let request, link = ''
+    if (item) {
+      const { label, price, index } = choice
+      const amount = fmt(price)
+      const photo = root + (item.preview || 'images/catalog/' + item.img + '-sm.webp')
+      const img = $('.order-thumb img', block)
+      if (img.getAttribute('src') !== photo) img.src = photo
+      $('h3', block).textContent = item.name
+      $('b', block).textContent = custom ? 'Стоимость уточним' : amount
+      request = custom
+        ? `Хочу заказать похожую работу в другом размере. Сколько это будет стоить?\nЗа основу — ${item.name}`
+        : `Можно заказать такую работу?\n${item.name} · ${label} · ${amount}`
+      const url = new URL(item.url, siteBase)
+      if (index != null && !custom) url.searchParams.set('variant', index)
+      if (location.protocol !== 'file:') link = url.href
+    } else {
+      request = button.dataset.inquiry
+        ? `Хочу уточнить детали заказа. Выбранный вариант — ${button.dataset.inquiry}.`
+        : inquiry || 'Помогите, пожалуйста, подобрать подарок из зефира.'
     }
+    const msg = ['Здравствуйте, Татьяна! ' + request, occasionLine, orderWishes.text(), link]
+      .filter(Boolean)
+      .join('\n')
+    $('#message').textContent = msg
+    $('[data-copy] span', order).textContent = 'Скопировать текст'
+    const canPrefill = chats.length && chats.every(([, url]) => draftURL(url, msg).length <= maxDraftLength)
+    for (const [key, url] of chats)
+      $(`[data-channel="${key}"]`, order).href = canPrefill ? draftURL(url, msg) : url
+    $('[data-order-tip]', order).textContent = canPrefill
+      ? 'В ' + chats.map(([, , name]) => name).join(' и ') + ' откроется черновик. Для других чатов скопируйте текст.'
+      : 'Скопируйте сообщение и вставьте его в чат с Татьяной.'
   }
+  order.oninput = updateOrder
+  updateOrder()
   order.showModal()
-  order.scrollTop = 0
+  $('.order-body', order).scrollTop = 0
   metric('order_open', orderId)
 }
+
 all('[data-order]').forEach((b) => (b.onclick = () => openOrder(b)))
 all('[data-channel]').forEach((a) =>
   a.addEventListener('click', () => metric('order_' + a.dataset.channel, order.open ? orderId : product)),
@@ -191,6 +277,8 @@ async function copyDraft(p, label, key) {
     await navigator.clipboard.writeText(p.textContent)
     ok = true
   } catch {
+    const preview = p.closest('details')
+    if (preview) preview.open = true
     const range = document.createRange()
     range.selectNodeContents(p)
     const sel = window.getSelection()
@@ -293,7 +381,17 @@ if ($('[data-themed]')) {
     const ids = button.dataset.items.split(' ')
     choices.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
     for (const c of all('.card', grid)) c.hidden = !ids.includes(c.dataset.id)
-    for (const id of ids) grid.append($(`[data-id="${id}"]`, grid))
+    for (const id of ids) {
+      const card = $(`[data-id="${id}"]`, grid)
+      for (const a of all('a', card)) {
+        const url = new URL(a.href)
+        url.searchParams.set('theme', button.dataset.theme)
+        a.href = url.href
+      }
+      grid.append(card)
+    }
+    $('.theme-copy h2').textContent = button.dataset.title
+    $('.theme-copy p').textContent = button.dataset.description
     $('.theme-note').hidden = button.dataset.theme !== '23-fevralya'
   }
   for (const button of choices)
