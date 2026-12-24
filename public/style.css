@@ -357,7 +357,7 @@ header {
   background: #fae3d8;
 }
 .hero-img,
-.hero:before {
+.hero-picture::before {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -365,7 +365,7 @@ header {
   z-index: -2;
   object-position: 51% center;
 }
-.hero:before {
+.hero-picture::before {
   content: '';
   z-index: -1;
   background: linear-gradient(
@@ -1352,9 +1352,6 @@ dialog small {
     transform: none;
   }
 }
-.intro {
-  animation: opening 0.38s var(--ease) both;
-}
 .reveal {
   animation: enter 0.65s var(--ease) both;
 }
@@ -1451,7 +1448,7 @@ dialog small {
   .hero-img {
     object-position: 55% center;
   }
-  .hero:before {
+  .hero-picture::before {
     background: linear-gradient(90deg, #ffefe5eb, #ffefe5bb 37%, transparent 66%);
   }
   .intro h1 {
@@ -1563,7 +1560,7 @@ dialog small {
     object-position: 88% 50%;
     mask-image: linear-gradient(transparent, black 21%);
   }
-  .hero:before {
+  .hero-picture::before {
     background: radial-gradient(ellipse at 30% 10%, #fff8f1b0, transparent 58%);
   }
   .intro {

@@ -274,13 +274,38 @@ const mobileHero = '@@images/peonies-570.avif 570w, @@images/peonies-820.avif 82
 const desktopHero = '@@images/peonies-1440.avif 1440w, @@images/peonies-1942.avif 1942w'
 const heroPreload = [
   ['(max-width:760px)', mobileHero],
-  ['(min-width:761px)', desktopHero],
+  ['not all and (max-width:760px)', desktopHero],
 ]
   .map(
     ([media, set]) =>
       `<link rel="preload" media="${media}" as="image" type="image/avif" imagesrcset="${set}" imagesizes="100vw" fetchpriority="high">`,
   )
   .join('')
+const heroPicture = `<picture class="hero-picture">
+  <source type="image/avif" media="(max-width:760px)" srcset="${mobileHero}" sizes="100vw">
+  <source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw">
+  <source type="image/avif" srcset="${desktopHero}" sizes="100vw">
+  <img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high" decoding="async">
+</picture><script>
+  (() => {
+    const picture = document.currentScript.previousElementSibling
+    const image = picture.querySelector('img')
+    if (!image.decode || (image.complete && image.naturalWidth)) return
+    picture.hidden = true
+    const show = async () => {
+      const source = image.currentSrc
+      try {
+        await image.decode()
+      } catch {
+        return
+      }
+      if (image.currentSrc !== source) return
+      picture.hidden = false
+      image.removeEventListener('load', show)
+    }
+    image.addEventListener('load', show)
+  })()
+</script>`
 const brand = `<div class="brand"><a href="@@" aria-label="На главную" class="brand-mark"><img src="@@fox.svg" alt="" width="68" height="68"></a><span><a href="@@">Татьяна Дубровская<small>Зефирная Мастерская</small></a><a href="${e(site.maxChannel)}" class="fox-channel" target="_blank" rel="noopener noreferrer" aria-label="Zefir_Fox — канал в MAX">Zefir_Fox</a></span></div>`
 const instagram = site.instagram
   ? `<a href="${e(site.instagram)}" target="_blank" rel="noopener noreferrer">Instagram</a>`
@@ -513,7 +538,7 @@ page(
   '',
   'Зефирные букеты в Москве — мастерская Татьяны Дубровской',
   'Съедобные цветы из зефира ручной работы в Москве. Выберите букет или коробку по фото и цене, обсудите цвет и доставку напрямую с Татьяной.',
-  `<section class="hero"><picture><source type="image/avif" media="(max-width:760px)" srcset="${mobileHero}" sizes="100vw"><source media="(max-width:760px)" srcset="@@images/peonies-570.webp 570w, @@images/peonies-820.webp 820w" sizes="100vw"><source type="image/avif" media="(min-width:761px)" srcset="${desktopHero}" sizes="100vw"><img class="hero-img" src="@@images/peonies-wide.webp" alt="Букет розовых зефирных пионов в кружевной упаковке с атласной лентой" width="1942" height="809" fetchpriority="high"></picture><div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="#gift-story">${icon('gift', 20)} Идеи подарков</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
+  `<section class="hero">${heroPicture}<div class="wrap hero-in"><div class="intro"><span class="over">${icon('pin', 17)} Москва <i></i> Доставка по России</span><h1>Цветы, которые<br><em>можно съесть</em></h1><p>Зефирные букеты и сладкие подарки<br class="break"> ручной работы от Татьяны Дубровской</p><div class="hero-actions">${btn('katalog/', 'Смотреть каталог')}<a class="btn secondary" href="#gift-story">${icon('gift', 20)} Идеи подарков</a></div></div><a class="tag" href="@@${products[0].url}"><span>${products[0].name}</span><i></i>${money(products[0].price)} ${icon('up', 17)}</a></div></section>
 ${more('Витрина подарков', products.slice(0, 4))}${giftStory}${about}${steps}<section class="wrap section"><div class="section-head"><h2>Блог мастерской</h2><a class="inline" href="@@blog/">Все статьи ${icon('arr')}</a></div>${blogGrid}</section>${faq}`,
   { page: 'home' },
 )
