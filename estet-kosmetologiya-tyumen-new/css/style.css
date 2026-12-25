@@ -191,6 +191,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .total small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#E8C9BE;font-weight:600}
 .sum{font:500 clamp(46px,7vw,82px)/1 var(--serif);margin:10px 0 6px;font-variant-numeric:lining-nums;white-space:nowrap}
 .sum .from{font:italic 400 .38em var(--serif);color:#E8C9BE;margin-right:.3em}
+.sum-unknown{font-size:clamp(28px,5vw,46px)}
 .total .hint{font-size:13px;color:#E3CDC3;margin-bottom:24px;max-width:26em;min-height:3.2em}
 .btn-light{background:#F8EEE7;color:var(--wine)}
 .btn-line{border-color:rgba(255,255,255,.5);color:#fff;background:transparent}

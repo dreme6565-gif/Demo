@@ -140,11 +140,22 @@
   var rows = $$('.row'), chosen = {}, order = [];
   var itemsEl = $('#calc-items'), emptyEl = $('#calc-empty'), sumEl = $('#calc-sum'), hintEl = $('#calc-hint');
   var countEls = $$('[data-count]'), shown = 0, anim;
-  function data(r) { return { id: r.getAttribute('data-id'), name: r.getAttribute('data-name'), price: +r.getAttribute('data-price'), from: r.getAttribute('data-from') === '1' }; }
+  function data(r) {
+    var price = r.getAttribute('data-price');
+    return { id: r.getAttribute('data-id'), name: r.getAttribute('data-name'), price: price ? Number(price) : null, from: r.getAttribute('data-from') === '1' };
+  }
+  function priceText(c) {
+    return c.price === null ? 'уточняется' : (c.from ? 'от ' : '') + money(c.price) + ' ₽';
+  }
   function tally() {
-    var sum = 0, from = false;
-    order.forEach(function (id) { sum += chosen[id].price; if (chosen[id].from) from = true; });
-    return { sum: sum, from: from, n: order.length };
+    var sum = 0, from = false, unknown = false;
+    order.forEach(function (id) {
+      var item = chosen[id];
+      if (item.price === null) unknown = true;
+      else sum += item.price;
+      if (item.from) from = true;
+    });
+    return { sum: sum, from: from, unknown: unknown, n: order.length };
   }
   function setSum(to, from) {
     cancelAnimationFrame(anim);
@@ -165,16 +176,23 @@
       var c = chosen[id], li = d.createElement('li');
       li.innerHTML = '<span class="n"></span><span class="p"></span><button type="button" aria-label="Убрать из программы"><span aria-hidden="true">×</span></button>';
       li.querySelector('.n').textContent = c.name;
-      li.querySelector('.p').textContent = (c.from ? 'от ' : '') + money(c.price) + ' ₽';
+      li.querySelector('.p').textContent = priceText(c);
       li.querySelector('button').setAttribute('aria-label', 'Убрать из программы: ' + c.name);
       li.querySelector('button').addEventListener('click', function () { toggle(id); });
       itemsEl.appendChild(li);
     });
     emptyEl.hidden = t.n > 0;
     $('#calc-list-title').hidden = t.n === 0;
-    setSum(t.sum, t.from && t.sum > 0);
-    hintEl.textContent = t.n === 0 ? 'Отметьте процедуры в прайсе выше — сумма посчитается сама.' :
-      (t.from ? 'Где указано «от», итог зависит от зоны и состава — точную сумму назовут до процедуры.' : 'Ориентировочная сумма по прайсу. Итог подтверждается на консультации.');
+    sumEl.classList.toggle('sum-unknown', t.unknown);
+    if (t.unknown) {
+      cancelAnimationFrame(anim);
+      sumEl.textContent = 'Уточняется';
+      hintEl.textContent = 'Ирина подскажет полную стоимость выбранных процедур при записи.';
+    } else {
+      setSum(t.sum, t.from && t.sum > 0);
+      hintEl.textContent = t.n === 0 ? 'Отметьте процедуры в прайсе выше — сумма посчитается сама.' :
+        (t.from ? 'Где указано «от», итог зависит от зоны и состава — точную сумму назовут до процедуры.' : 'Ориентировочная сумма по прайсу. Итог подтверждается на консультации.');
+    }
     countEls.forEach(function (el) { el.textContent = t.n; });
     if (bumpEl) { bumpEl.classList.remove('bump'); void bumpEl.offsetWidth; bumpEl.classList.add('bump'); }
   }
@@ -196,7 +214,7 @@
   }
   bindRows();
   render();
-  /* прайс обновился из таблицы: подхватываем новые строки и пересчитываем выбранное */
+  /* Подхватываем цены и услуги из панели и пересчитываем выбранное. */
   d.addEventListener('prices:updated', function () {
     bindRows();
     order.slice().forEach(function (id) {
@@ -210,8 +228,9 @@
   function programText() {
     var t = tally();
     if (!t.n) return '';
-    var s = order.map(function (id) { var c = chosen[id]; return '• ' + c.name + ' — ' + (c.from ? 'от ' : '') + money(c.price) + ' ₽'; }).join('\n');
-    return s + '\nИтого по прайсу: ' + (t.from ? 'от ' : '') + money(t.sum) + ' ₽';
+    var s = order.map(function (id) { var c = chosen[id]; return '• ' + c.name + ' — ' + priceText(c); }).join('\n');
+    var total = t.unknown ? 'уточняется' : priceText({ price: t.sum, from: t.from });
+    return s + '\nИтого по прайсу: ' + total;
   }
 
   /* ---- отправка в Telegram: текст копируется и открывается чат (данные никуда сами не уходят) ---- */

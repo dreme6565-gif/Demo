@@ -67,6 +67,7 @@
       });
     });
     $$('.row[data-id]').forEach(function (r) {
+      if (r.hasAttribute('data-price-fallback')) return;
       if (!keep[r.getAttribute('data-id')]) { r.hidden = true; r.style.display = 'none'; }
     });
     $$('.group').forEach(function (g) {
@@ -82,7 +83,11 @@
       var tel = PanelData.tel(c);
       $$('a[href^="tel:"]').forEach(function (a) { if (tel) a.setAttribute('href', tel); a.textContent = c.phone; });
     }
-    if (c.address) { var ad = $('.addr'); if (ad) ad.textContent = c.address; }
+    if (c.address) {
+      var ad = $('.addr');
+      var address = c.address.replace(/,\s*(?:салон\s+)?[«„"]?Эльгрет[»“"]?/gi, '').trim();
+      if (ad && address) ad.textContent = address;
+    }
     if (c.note) { var m = $('.contact .meta, .meta'); if (m) m.textContent = c.note; }
     var chips = $$('.msgs .chip');
     chips.forEach(function (a) {
