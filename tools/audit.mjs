@@ -7,6 +7,8 @@ import { join } from 'node:path';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const args = process.argv.slice(2);
 const production = args.includes('--production');
+const offline = args.includes('--offline');
+const csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'";
 const baseArg = args.find(arg => arg.startsWith('--base-url='))?.slice(11);
 const errors = new Set();
 const warnings = new Set();
@@ -106,13 +108,16 @@ function audit() {
   }
 
   for (const file of pages) {
-    if (!service(file) && !mapped.has(file)) fail(file, 'нет в sitemap.xml');
+    const legacyRedirect = /^podarki\/(?:[a-z0-9-]+\/)?index\.html$/.test(file);
+    if (!legacyRedirect && !service(file) && !mapped.has(file)) fail(file, 'нет в sitemap.xml');
     const page = new URL(publicPath(file), base);
     const seen = new Set();
     ids.set(file, seen);
     const meta = { title: [], description: [] };
     const robots = new Set();
     const canonicals = [];
+    const policies = [];
+    const redirects = [];
     let h1 = 0;
     let inBody = false;
     for (const { name, attrs: a, text } of tags(read(file))) {
@@ -127,6 +132,8 @@ function audit() {
       if (name === 'title' && !inBody) meta.title.push(clean(decode(text)));
       if (name === 'meta') {
         const key = a.name?.toLowerCase();
+        if (a['http-equiv']?.toLowerCase() === 'content-security-policy') policies.push(a.content);
+        if (a['http-equiv']?.toLowerCase() === 'refresh') redirects.push(a.content);
         if (key === 'description') meta.description.push(clean(a.content));
         if (key === 'robots' || (production && key === 'yandex')) {
           for (const token of (a.content || '').toLowerCase().split(/[,\s]+/)) robots.add(token);
@@ -136,7 +143,9 @@ function audit() {
       if (name === 'img') {
         images++;
         if (!('alt' in a)) fail(file, 'нет alt у ' + (a.src || 'img'));
-        if (!a.src && !a.srcset) fail(file, 'img без src и srcset');
+        // The Premium viewer is created closed and receives its source on opening.
+        const premiumViewer = file === 'katalog/bolshoy-buket/index.html' && 'data-premium-photo' in a;
+        if (!a.src && !a.srcset && !premiumViewer) fail(file, 'img без src и srcset');
         if (!a.width || !a.height) warn(file, 'не заданы размеры ' + a.src);
       }
       if (name === 'script' && a.type?.trim().toLowerCase() === 'application/ld+json') {
@@ -160,15 +169,29 @@ function audit() {
         }
       }
     }
+    if (offline ? policies.length !== 0 : policies.length !== 1 || policies[0] !== csp) {
+      fail(file, offline ? 'CSP не должна быть в офлайн-сборке' : 'нужна согласованная CSP');
+    }
+    if (!production && !robots.has('none') && !(robots.has('noindex') && robots.has('nofollow'))) {
+      fail(file, 'в демо нужен robots noindex, nofollow');
+    }
+    if (legacyRedirect) {
+      try {
+        const match = redirects[0]?.match(/^0;url=(.+)$/i);
+        if (redirects.length !== 1 || !match ||
+            new URL(match[1], page).href !== new URL('katalog/', base).href ||
+            canonicals.length !== 1 || new URL(canonicals[0], page).href !== new URL('katalog/', base).href) {
+          throw new Error();
+        }
+      } catch { fail(file, 'устаревший адрес должен вести в каталог'); }
+      continue;
+    }
     if (h1 !== 1) fail(file, 'число H1 — ' + h1);
     for (const [label, values] of Object.entries(meta)) {
       if (values.length !== 1 || !values[0]) { fail(file, 'нужен один непустой ' + label); continue; }
       const key = values[0].toLowerCase();
       if (unique[label].has(key)) fail(file, label + ' совпадает с ' + unique[label].get(key));
       unique[label].set(key, file);
-    }
-    if (!production && !robots.has('none') && !(robots.has('noindex') && robots.has('nofollow'))) {
-      fail(file, 'в демо нужен robots noindex, nofollow');
     }
     if (production && !service(file) && ['none', 'noindex', 'nofollow'].some(r => robots.has(r))) {
       fail(file, 'индексация или переход по ссылкам запрещены');

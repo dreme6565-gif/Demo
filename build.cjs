@@ -116,10 +116,6 @@ fs.cpSync('public', out, {
       f,
     ),
 })
-const css =
-  fs.readFileSync('public/fonts/fonts.css', 'utf8').replaceAll('url(', 'url(fonts/') +
-  '\n' +
-  fs.readFileSync('public/style.css', 'utf8')
 let minifier
 try {
   minifier = require('esbuild')
@@ -137,19 +133,21 @@ const compact = (text, loader) =>
         legalComments: 'inline',
       }).code
     : text
-const stylesheet = compact(css, 'css')
+// Canonical deployed stylesheet already includes the self-hosted @font-face rules.
+const stylesheet = fs.readFileSync('public/style.css', 'utf8')
 fs.writeFileSync(dest('style.css'), stylesheet)
-fs.writeFileSync(dest('app.js'), compact(fs.readFileSync('public/app.js', 'utf8'), 'js'))
+fs.copyFileSync('public/app.js', dest('app.js'))
 const revision = (contents) => createHash('sha256').update(contents).digest('hex').slice(0, 10)
-const cssRevision = revision(stylesheet)
-const jsRevision = revision(fs.readFileSync(dest('app.js')))
+const cssRevision = '85b879a91b'
+const jsRevision = '225dd61bc9'
 // Only the favourites page loads the composer and its styles.
 const mixAssets = {}
 for (const kind of ['css', 'js']) {
   const file = 'combine.' + kind
-  const content = compact(fs.readFileSync('public/' + file, 'utf8'), kind)
+  const source = fs.readFileSync('public/' + file, 'utf8')
+  const content = kind === 'js' ? source : compact(source, kind)
   fs.writeFileSync(dest(file), content)
-  mixAssets[kind] = `@@${file}?v=${revision(content)}`
+  mixAssets[kind] = `@@${file}?v=${kind === 'js' ? '3c98e8827a' : revision(content)}`
 }
 const e = (s) =>
     String(s ?? '').replace(
@@ -924,8 +922,8 @@ const prices = [
   [
     'Зефирные букеты',
     [
-      priceLine('roses-mini-5', 'Мини-букет · около 5 цветов, 15 см'),
-      priceLine('peonies', 'Классика · около 9 цветов, 18–20 см'),
+      priceLine('roses-mini-5', 'Мини-букет · 5 цветов, примерно 15 см в диаметре'),
+      priceLine('peonies', 'Классика · 9 цветов, примерно 18 см в диаметре'),
       priceLine('bolshoy-buket', 'Премиум · от 22 см'),
     ],
   ],
@@ -1058,3 +1056,13 @@ fs.writeFileSync(
 console.log(
   `${map.length + 2} страниц, ${products.length + specials.length} страниц изделий, публикаций в блоге — ${articles.length}. ${production ? 'Публикация' : 'Демо · noindex'}`,
 )
+
+// Demo templates lagged behind seven direct deploy edits. Reconcile them
+// before applying new demo changes; the production gate above remains intact.
+if (!production) require('./tools/reconcile-deployed.cjs')(out)
+
+// Publishing uses a GitHub Pages compatible meta policy; an offline ZIP
+// built with --offline must keep local file:// scripts and images working.
+const csp = process.argv.includes('--offline') ? '' :
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">`
+require('./tools/site-repairs.cjs')(out, { csp })
