@@ -24,3 +24,27 @@
 .premium-lightbox-count{font-size:12px;color:var(--mid);margin-top:3px}
 #premium-lightbox .round{min-width:44px;min-height:44px}
 @media (max-width:480px){#premium-lightbox{padding:14px;border-radius:20px}.premium-lightbox-stage picture{width:min(100%,65dvh)}.premium-lightbox-foot{gap:8px}.premium-lightbox-nav{gap:6px}}
+
+/* Mobile touch targets. Invisible extensions retain the original card and
+   hamburger dimensions. Stacked footer links need a 44px row, not overlapping
+   pseudo-elements, because the original text-to-text spacing was under 44px. */
+@media (max-width: 760px) {
+  .price-row > :is(button, a.inline), .menu-open { position: relative; }
+  .card .favorite::after, .price-row > :is(button, a.inline)::after, .menu-open::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  footer .footer-top nav, footer .fine { row-gap: 0; }
+  footer .footer-top nav a, footer .fine a, footer .socials a, footer a.tel {
+    display: inline-flex;
+    width: fit-content;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+}

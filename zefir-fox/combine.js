@@ -43,4 +43,11 @@ function H(e){
 `))(o.join(`
 `)),u=z.filter(h=>["telegram","whatsapp"].includes(h.channel)),d=h=>u.some(g=>draftURL(g.base,h).length>maxDraftLength),v=["Здравствуйте, Татьяна! Можно собрать один букет по этим примерам?",t,s,"Сколько он будет стоить?"].filter(Boolean).join(`
 
-`),m=a&&d(c)?v:c,F=!d(m);R.textContent=c,U.textContent="Скопировать текст";const M=$("[data-view-mix]");M.hidden=!a;const C=new URL(location.href);C.search=new URL(t).search,C.hash="",M.href=C.href;for(const{el:h,base:g}of u)h.href=F?draftURL(g,m):g;const O=u.map(h=>h.el.textContent.trim()).join(" и ");$("[data-chat-tip]").textContent=F&&u.length?`${m===c?"В "+O+" откроется черновик.":"В "+O+" откроется короткий черновик со ссылкой на все примеры."} Для других чатов скопируйте текст. Отправку подтверждаете вы.`:"Скопируйте текст и вставьте его в переписку с Татьяной. Сообщение не отправляется автоматически.",b(!0),metric("mix_preview")}E.onclick=J,$("[data-copy-mix]").onclick=()=>copyDraft(R,U,"combined");for(const{el:e,channel:n}of z)e.addEventListener("click",()=>metric("mix_"+n));document.addEventListener("favoriteschange",e=>H(e.detail)),renderFavorites()})();
+`),m=a&&d(c)?v:c,F=!d(m);R.textContent=c,U.textContent="Скопировать текст";const M=$("[data-view-mix]");M.hidden=!a;const C=new URL(location.href);C.search=new URL(t).search,C.hash="",M.href=C.href;for(const{el:h,base:g}of u)h.href=F?draftURL(g,m):g;const O=u.map(h=>h.el.textContent.trim()).join(" и ");$("[data-chat-tip]").textContent=F&&u.length?`${m===c?"В "+O+" откроется черновик.":"В "+O+" откроется короткий черновик со ссылкой на все примеры."} Для других чатов скопируйте текст. Отправку подтверждаете вы.`:"Скопируйте текст и вставьте его в переписку с Татьяной. Сообщение не отправляется автоматически.",b(!0),metric("mix_preview")}E.onclick=J,$("[data-copy-mix]").onclick=()=>copyDraft(R,U,"combined");
+for (const { el, channel } of z) el.addEventListener("click", () => {
+ metric("mix_" + channel);
+ if (channel === "vk") {
+  void copyDraft(R, $("[data-chat-tip]", i), "combined", { fromChat: true });
+ }
+});
+document.addEventListener("favoriteschange",e=>H(e.detail)),renderFavorites()})();
