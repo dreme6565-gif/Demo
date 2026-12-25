@@ -114,6 +114,11 @@
     $$('[data-zone-panel]',scope).forEach(p => {
       const wasHidden = p.hidden;
       p.hidden = p.dataset.zonePanel !== zone;
+      // Fetch only the photo of the zone the visitor opened.
+      if (atlas && speak && wasHidden && !p.hidden) {
+        const image = $('picture.zone-photo img', p);
+        if (image) { image.fetchPriority = 'auto'; image.loading = 'eager'; }
+      }
       p.classList.toggle('zone-enter', speak && wasHidden && !p.hidden && !userMotion.matches);
     });
     $$('[data-group]',scope).forEach(group => { group.hidden = zone !== 'all' && group.dataset.group !== zone; });
@@ -136,25 +141,6 @@
     setZone(scope, scope.dataset.zoneScope === 'atlas' ? 'face' : initialCatalogZone());
     $$('[data-zone]',scope).forEach(el => { el.hidden = false; });
   });
-  // Warm the five zone illustrations only as the atlas approaches the viewport.
-  // Leave native lazy loading in place with JS disabled or older browsers.
-  const atlasElement = $('[data-zone-scope="atlas"]');
-  const warming = [];
-  if (atlasElement && 'IntersectionObserver' in window) {
-    const warmZones = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      warmZones.disconnect();
-      for (const original of $$('picture.zone-photo img',atlasElement)) {
-        const img = new Image();
-        if (original.sizes) img.sizes = original.sizes;
-        if (original.srcset) img.srcset = original.srcset;
-        img.src = original.src;
-        warming.push(img);
-        img.decode?.().catch(() => {});
-      }
-    },{rootMargin:'240px 0px'});
-    warmZones.observe(atlasElement);
-  }
   $$('[data-enhanced]').forEach(el => { el.hidden = false; });
   render();
   window.addEventListener('pageshow', event => {
