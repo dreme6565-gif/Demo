@@ -1060,6 +1060,7 @@ console.log(
 // Demo templates lagged behind seven direct deploy edits. Reconcile them
 // before applying new demo changes; the production gate above remains intact.
 if (!production) require('./tools/reconcile-deployed.cjs')(out)
+require('./tools/information-site.cjs')(out, { production })
 
 // Publishing uses a GitHub Pages compatible meta policy; an offline ZIP
 // built with --offline must keep local file:// scripts and images working.
