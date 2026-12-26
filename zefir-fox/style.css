@@ -48,3 +48,11 @@
     align-items: center;
   }
 }
+
+/* Compact seller disclosure; separate from the workshop's public brand. */
+.seller-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:24px;font-size:13px;line-height:1.55;color:var(--mid)}
+.seller-info strong{color:var(--ink)}
+.seller-info a,.seller-contact a{color:var(--rose);overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.seller-info p{flex-basis:100%;margin:1px 0 0}
+footer .seller-info+.fine{margin-top:20px}
+@media (max-width:760px){.seller-info{gap:4px 14px}.seller-info strong{flex-basis:100%}.seller-info a{display:inline-flex;align-items:center;min-height:44px}}
