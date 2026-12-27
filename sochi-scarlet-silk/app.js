@@ -44,6 +44,8 @@
   ['forehead', 'Лоб'], ['eyes', 'Область вокруг глаз'], ['cheeks', 'Щёки'], ['chin', 'Подбородок'], ['neck', 'Шея']
  ]);
  const zones = new Set(), procedures = new Set();
+ const prices = new Map($$('[data-procedure][data-price]', region).map(button => [button.dataset.procedure, Number(button.dataset.price)]));
+ const money = amount => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:0}).format(amount) + ' ₽';
  const receipt = $('#receipt');
  const receiptStatus = $('[data-receipt-status]', receipt);
  const status = $('.status-text', receipt);
@@ -68,7 +70,9 @@
   $$('[data-procedure]', region).forEach(b => b.setAttribute('aria-pressed', String(procedures.has(b.dataset.procedure))));
   $$('[data-concern]', region).forEach(b => b.setAttribute('aria-pressed', String(concern === b.dataset.concern)));
   const zoneList = [...zoneLabels.keys()].filter(zone => zones.has(zone)).map(zone => zoneLabels.get(zone)).join(', ');
-  const procedureList = [...procedures].join(', ');
+  const procedureList = [...procedures].map(name => name + ' — ' + money(prices.get(name))).join('; ');
+  const total = [...procedures].reduce((sum, name) => sum + prices.get(name), 0);
+  $('[data-out=total]', receipt).textContent = procedures.size ? money(total) : '—';
   const hasSelection = Boolean(zoneList || procedureList);
   const started = Boolean(concern || hasSelection);
   const state = hasSelection && ready ? 'ready' : started ? 'selected' : 'empty';
@@ -85,7 +89,8 @@
    'Здравствуйте! Хочу записаться на консультацию в кабинет на Северной, 12.',
    concern ? 'Хотелось бы обсудить: ' + concern + '.' : '',
    zoneList ? 'Зоны: ' + zoneList + '.' : '',
-   procedureList ? 'Интересующие направления: ' + procedureList + '.' : '',
+   procedureList ? 'Интересующие направления (демо-цены): ' + procedureList + '.' : '',
+   procedures.size ? 'Демонстрационный расчёт: ' + money(total) + '. Это не действующий прайс.' : '',
    'Подскажите, пожалуйста, стоимость, длительность и доступное время.'
   ].filter(Boolean).join('\n');
   if (state === 'ready') send.href = 'https://wa.me/79181350055?text=' + encodeURIComponent(draft);
