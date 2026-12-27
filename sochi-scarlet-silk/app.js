@@ -40,105 +40,61 @@
   });
  });
  const region = $('#calculator');
- const zoneLabels = new Map([
-  ['forehead', 'Лоб'], ['eyes', 'Область вокруг глаз'], ['cheeks', 'Щёки'], ['chin', 'Подбородок'], ['neck', 'Шея']
- ]);
- const zones = new Set(), procedures = new Set();
- const prices = new Map($$('[data-procedure][data-price]', region).map(button => [button.dataset.procedure, Number(button.dataset.price)]));
- const money = amount => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:0}).format(amount) + ' ₽';
- const receipt = $('#receipt');
- const receiptStatus = $('[data-receipt-status]', receipt);
- const status = $('.status-text', receipt);
- const send = $('[data-send]', receipt);
- const copy = $('[data-copy]', receipt);
- const reset = $('[data-reset]', receipt);
- const review = $('[data-review]', region);
- let concern = '', step = 0, ready = false, draft = '';
- const selectStep = (index, focus = false) => {
-  step = index;
-  $$('[data-panel]', region).forEach(panel => {
-   panel.hidden = Number(panel.dataset.panel) !== step;
-   if (!panel.hidden && focus) $('h3', panel).focus({preventScroll:true});
-  });
-  $$('.step-tab', region).forEach(tab => {
-   if (Number(tab.dataset.step) === step) tab.setAttribute('aria-current','step');
-   else tab.removeAttribute('aria-current');
-  });
- };
+ const zoneLabels = new Map([['forehead','Лоб'],['eyes','Область вокруг глаз'],['cheeks','Щёки'],['chin','Подбородок'],['neck','Шея']]);
+ const zones = new Set(), fields = $$('input[data-procedure]', region);
+ const receipt = $('#receipt'), zonePicker = $('#zones-picker');
+ const receiptStatus = $('[data-receipt-status]', receipt), status = $('.status-text', receipt);
+ const send = $('[data-send]', receipt), copy = $('[data-copy]', receipt), reset = $('[data-reset]', receipt);
+ const money = n => new Intl.NumberFormat('ru-RU', {maximumFractionDigits:0}).format(n) + ' ₽';
+ const baseChat = 'https://wa.me/79181350055';
+ let draft = '';
+ if (matchMedia('(min-width:981px)').matches) zonePicker.open = true;
  const render = () => {
-  $$('[data-zone]', region).forEach(b => b.setAttribute('aria-pressed', String(zones.has(b.dataset.zone))));
-  $$('[data-procedure]', region).forEach(b => b.setAttribute('aria-pressed', String(procedures.has(b.dataset.procedure))));
-  $$('[data-concern]', region).forEach(b => b.setAttribute('aria-pressed', String(concern === b.dataset.concern)));
-  const zoneList = [...zoneLabels.keys()].filter(zone => zones.has(zone)).map(zone => zoneLabels.get(zone)).join(', ');
-  const procedureList = [...procedures].map(name => name + ' — ' + money(prices.get(name))).join('; ');
-  const total = [...procedures].reduce((sum, name) => sum + prices.get(name), 0);
-  $('[data-out=total]', receipt).textContent = procedures.size ? money(total) : '—';
-  const hasSelection = Boolean(zoneList || procedureList);
-  const started = Boolean(concern || hasSelection);
-  const state = hasSelection && ready ? 'ready' : started ? 'selected' : 'empty';
-  receipt.dataset.state = state;
-  receiptStatus.textContent = {empty:'Пока пусто',selected:'В процессе',ready:'Готов к отправке'}[state];
-  $('[data-receipt-empty]', receipt).hidden = started;
-  $('[data-receipt-list]', receipt).hidden = !started;
-  $('[data-out=concern]', receipt).textContent = concern || 'Не выбрана';
-  $('[data-out=zones]', receipt).textContent = zoneList || 'Не выбраны';
-  $('[data-out=procedures]', receipt).textContent = procedureList || 'Не выбраны';
-  send.hidden = copy.hidden = state !== 'ready';
-  reset.hidden = !started;
+  $$('[data-zone]', region).forEach(b=>b.setAttribute('aria-pressed',String(zones.has(b.dataset.zone))));
+  const selected = fields.filter(f=>f.checked);
+  const total = selected.reduce((sum,f)=>sum+Number(f.dataset.price),0);
+  const zoneList = [...zoneLabels.keys()].filter(k=>zones.has(k)).map(k=>zoneLabels.get(k)).join(', ');
+  const started = Boolean(selected.length || zoneList);
+  $('[data-count]',region).textContent = 'Выбрано: '+selected.length;
+  $('[data-out=quick-total]',region).textContent = money(total);
+  $('[data-out=total]',receipt).textContent = money(total);
+  receipt.dataset.state = started?'ready':'empty';
+  receiptStatus.textContent = started ? 'Выбор готов' : 'Ничего не выбрано';
+  $('[data-receipt-empty]',receipt).hidden = started;
+  $('[data-receipt-list]',receipt).hidden = !started;
+  $('[data-out=zones]',receipt).textContent = zoneList?'Зоны: '+zoneList:'';
+  const list = $('[data-out=procedures]',receipt);
+  list.replaceChildren(...selected.map(f=>{
+   const row = document.createElement('li'), name = document.createElement('span'), price = document.createElement('b'), remove = document.createElement('button');
+   name.textContent = f.dataset.procedure; price.textContent = money(Number(f.dataset.price));
+   remove.type='button'; remove.dataset.remove=f.dataset.procedure; remove.setAttribute('aria-label','Убрать '+f.dataset.procedure); remove.textContent='×';
+   row.append(name,price,remove); return row;
+  }));
+  copy.hidden=reset.hidden=!started;
   draft = [
    'Здравствуйте! Хочу записаться на консультацию в кабинет на Северной, 12.',
-   concern ? 'Хотелось бы обсудить: ' + concern + '.' : '',
-   zoneList ? 'Зоны: ' + zoneList + '.' : '',
-   procedureList ? 'Интересующие направления (демо-цены): ' + procedureList + '.' : '',
-   procedures.size ? 'Демонстрационный расчёт: ' + money(total) + '. Это не действующий прайс.' : '',
-   'Подскажите, пожалуйста, стоимость, длительность и доступное время.'
+   zoneList?'Зоны: '+zoneList+'.':'',
+   selected.length?'Интересующие процедуры (варианты для демонстрации):\n'+selected.map(f=>'• '+f.dataset.procedure+' — '+money(Number(f.dataset.price))).join('\n'):'',
+   selected.length?'Демо-расчёт: '+money(total)+'. Это не действующий прайс.':'',
+   'Подскажите, пожалуйста, доступны ли эти процедуры, какова их фактическая стоимость и когда можно записаться.'
   ].filter(Boolean).join('\n');
-  if (state === 'ready') send.href = 'https://wa.me/79181350055?text=' + encodeURIComponent(draft);
-  else send.removeAttribute('href');
+  send.firstChild.textContent = started?'Отправить список в WhatsApp ':'Уточнить в WhatsApp ';
+  send.href=started?baseChat+'?text='+encodeURIComponent(draft):baseChat;
  };
- region.addEventListener('click', async event => {
-  const btn = event.target.closest('button');
-  if (!btn) return;
-  const {zone, procedure, concern:topic} = btn.dataset;
-  if (btn !== copy) status.textContent = '';
-  if (btn.hasAttribute('data-step')) { selectStep(Number(btn.dataset.step), true); return; }
-  if (zone) {
-   zones.has(zone) ? zones.delete(zone) : zones.add(zone); ready = false;
-   if (btn.classList.contains('hotspot') && step === 0) selectStep(1);
-  }
-  if (procedure) { procedures.has(procedure) ? procedures.delete(procedure) : procedures.add(procedure); ready = false; }
-  if (topic) { concern = concern === topic ? '' : topic; ready = false; }
-  if (btn === review) {
-   ready = Boolean(zones.size || procedures.size);
-   if (!ready) {
-    status.textContent = 'Чтобы собрать список, отметьте хотя бы одну зону или одно направление.';
-   }
-   render();
-   receipt.focus({preventScroll:true});
-   const box = receipt.getBoundingClientRect();
-   if (box.top > innerHeight - 130 || box.top < 0) receipt.scrollIntoView({block:'start',behavior:reduced.matches ? 'instant' : 'smooth'});
-   return;
-  }
-  if (btn === reset) { zones.clear(); procedures.clear(); concern = ''; ready = false; selectStep(0, true); status.textContent = 'Выбор сброшен.'; }
-  if (btn === copy) {
-   try {
-    await Promise.race([navigator.clipboard.writeText(draft), new Promise((_,reject) => setTimeout(() => reject(new Error('Clipboard unavailable')), 1400))]);
-    status.textContent = 'Список скопирован.';
-   } catch {
-    const field = document.createElement('textarea');
-    field.value = draft;
-    field.setAttribute('readonly','');
-    field.setAttribute('aria-label','Текст сообщения');
-    field.style.cssText = 'display:block;width:100%;min-height:110px;margin-top:12px;padding:8px;font:inherit';
-    $('[aria-label="Текст сообщения"]', receipt)?.remove();
-    receipt.append(field); field.focus({preventScroll:true}); field.select();
-    status.textContent = 'Автокопирование недоступно. Текст выделен, его можно скопировать вручную.';
-   }
-   return;
-  }
-  $('[aria-label="Текст сообщения"]', receipt)?.remove();
-  render();
+ region.addEventListener('change',e=>{if(e.target.matches('input[data-procedure]')){status.textContent=''; $('[aria-label="Текст сообщения"]', receipt)?.remove(); render();}});
+ region.addEventListener('click',async e=>{
+  const btn=e.target.closest('button'); if(!btn)return;
+  if(btn!==copy)status.textContent='';
+  if(btn.dataset.zone){zones.has(btn.dataset.zone)?zones.delete(btn.dataset.zone):zones.add(btn.dataset.zone);}
+  else if(btn.dataset.remove){const f=fields.find(x=>x.dataset.procedure===btn.dataset.remove);if(f)f.checked=false;}
+  else if(btn===reset){zones.clear();fields.forEach(f=>f.checked=false);status.textContent='Выбор очищен.';}
+  else if(btn===copy){
+   try{await Promise.race([navigator.clipboard.writeText(draft),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Clipboard unavailable')),1400))]);status.textContent='Список скопирован.';}
+   catch{const field=document.createElement('textarea');field.value=draft;field.readOnly=true;field.setAttribute('aria-label','Текст сообщения');field.style.cssText='display:block;width:100%;min-height:110px;margin-top:12px;padding:8px;font:inherit';$('[aria-label="Текст сообщения"]',receipt)?.remove();receipt.append(field);field.focus({preventScroll:true});field.select();status.textContent='Текст выделен, его можно скопировать вручную.';}return;
+  } else return;
+  $('[aria-label="Текст сообщения"]',receipt)?.remove();render();
  });
+ $$('.service-to-calc').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const target=$('#group-'+a.dataset.jumpGroup);target?.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});target?.querySelector('input')?.focus({preventScroll:true});}));
  render();
 
  const hero = $('#hero'), manifesto = $('#manifest'), services = $('#services'), address = $('#address'), finale = $('#finale'), cabinet = $('#cabinet'), visit = $('#visit'), film = $('.visit-viewport');
@@ -194,7 +150,9 @@
   } else visit.classList.remove('motion-ready');
   const booking = $('.poster .booking').getBoundingClientRect();
   const endBooking = $('.final-content a').getBoundingClientRect();
-  const showOwn = booking.bottom > 46 && booking.top < view - 45 || endBooking.top < view - 75 && endBooking.bottom > 58;
+  const calcRect = region.getBoundingClientRect();
+  const inCalculator = calcRect.top < view * .75 && calcRect.bottom > view * .28;
+  const showOwn = inCalculator || booking.bottom > 46 && booking.top < view - 45 || endBooking.top < view - 75 && endBooking.bottom > 58;
   mobileBook.classList.toggle('is-away', showOwn);
  };
  const aim = (e) => {
