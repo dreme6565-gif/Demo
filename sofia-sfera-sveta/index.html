@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Демонстрационная концепция сайта салона «Сфера красоты» в Химках. Направления ухода, предварительный расчёт и контакты.">
+  <meta name="theme-color" content="#e8e8e7">
+  <title>Сфера красоты · Салон красоты в Химках</title>
+  <link rel="icon" href="assets/sphere.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/hero-mobile.webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/hero.webp" media="(min-width: 761px)" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="masthead">
+    <a class="brand" href="#top" aria-label="Сфера красоты, в начало">СФЕРА КРАСОТЫ</a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Меню <span aria-hidden="true"></span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Главное меню">
+      <a href="#services">Услуги</a>
+      <a href="#visit">О салоне</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="button button-outline masthead-cta" href="https://wa.me/79856155655" target="_blank" rel="noopener noreferrer">Записаться</a>
+  </header>
+  <main id="main">
+    <section id="top" class="scene hero" aria-labelledby="hero-title">
+      <picture class="hero-picture">
+        <source media="(max-width: 760px)" srcset="assets/hero-mobile.webp">
+        <img src="assets/hero.webp" alt="" width="1664" height="936" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-light" aria-hidden="true"></div>
+      <div class="shell hero-copy">
+        <h1 id="hero-title">Красота в<br>своём свете</h1>
+        <p class="hero-subtitle">Салон красоты в Химках</p>
+        <div class="actions">
+          <a class="button button-dark" href="https://wa.me/79856155655" target="_blank" rel="noopener noreferrer">Записаться в WhatsApp</a>
+          <a class="text-link" href="#services">Посмотреть услуги</a>
+        </div>
+        <p class="hero-note">Новозаводская, 11 <span aria-hidden="true">·</span> ежедневно 10:00–21:00</p>
+      </div>
+      <span class="hero-caption">Иллюстративный портрет</span>
+      <div class="seam seam-lens" aria-hidden="true"></div>
+    </section>
+
+    <section id="services" class="scene services" aria-labelledby="services-title">
+      <div class="shell">
+        <div class="scene-header service-header">
+          <p class="kicker">Направления ухода</p>
+          <h2 id="services-title">Красота в деталях</h2>
+        </div>
+        <div class="services-composition">
+          <div class="service-photography" aria-hidden="true">
+            <img class="service-photo is-active" data-photo="face" data-src="assets/face.webp" alt="" width="1200" height="675" decoding="async">
+            <img class="service-photo" data-photo="hair" data-src="assets/hair.webp" alt="" width="1200" height="675" decoding="async">
+            <img class="service-photo" data-photo="hands" data-src="assets/hands.webp" alt="" width="1200" height="675" decoding="async">
+            <noscript><img class="service-photo is-active" src="assets/face.webp" alt="" width="1200" height="675" loading="lazy"></noscript>
+            <div class="service-reflection"></div>
+            <span class="photo-caption">Иллюстрация</span>
+          </div>
+          <div class="directions" aria-label="Выберите направление ухода">
+            <details class="direction" data-direction="face" name="direction" open>
+              <summary aria-controls="about-face">Уход за лицом<span class="radio-mark" aria-hidden="true"></span></summary>
+              <div id="about-face" class="direction-content">
+                <p>Знакомство с уходом за кожей</p>
+                <a class="button button-outline" data-open-category="face" href="#calculator">Подробнее<span class="sr-only"> об уходе за лицом</span></a>
+              </div>
+            </details>
+            <details class="direction" data-direction="hair" name="direction">
+              <summary aria-controls="about-hair">Уход за волосами<span class="radio-mark" aria-hidden="true"></span></summary>
+              <div id="about-hair" class="direction-content">
+                <p>Примеры ухода и укладки</p>
+                <a class="button button-outline" data-open-category="hair" href="#calculator">Подробнее<span class="sr-only"> об уходе за волосами</span></a>
+              </div>
+            </details>
+            <details class="direction" data-direction="hands" name="direction">
+              <summary aria-controls="about-hands">Уход за руками<span class="radio-mark" aria-hidden="true"></span></summary>
+              <div id="about-hands" class="direction-content">
+                <p>Маникюр и уход за кожей рук</p>
+                <a class="button button-outline" data-open-category="hands" href="#calculator">Подробнее<span class="sr-only"> об уходе за руками</span></a>
+              </div>
+            </details>
+            <p class="micro service-note">Примеры направлений · услуги уточняются</p>
+          </div>
+        </div>
+      </div>
+      <div class="seam seam-refraction" aria-hidden="true"></div>
+    </section>
+
+    <section id="calculator" class="scene calculator" aria-labelledby="calc-title">
+      <div class="calc-light" aria-hidden="true"></div>
+      <div class="shell">
+        <div class="scene-header calc-header">
+          <p class="kicker">Калькулятор услуг</p>
+          <h2 id="calc-title">Соберите свой визит</h2>
+          <p class="subline">Выберите услуги — итог обновится автоматически.</p>
+        </div>
+        <div class="calc-layout">
+          <div class="catalog">
+            <p class="micro demo-note">Демо-цены · уточняются в салоне</p>
+            <div class="filters" role="group" aria-label="Направление в калькуляторе">
+              <button type="button" data-filter="all" aria-pressed="true" aria-controls="price-list">Все</button>
+              <button type="button" data-filter="face" aria-pressed="false" aria-controls="price-list">Лицо</button>
+              <button type="button" data-filter="hair" aria-pressed="false" aria-controls="price-list">Волосы</button>
+              <button type="button" data-filter="hands" aria-pressed="false" aria-controls="price-list">Руки</button>
+            </div>
+            <div class="mini-receipt"><a class="text-link" href="#receipt">Ваш визит</a><span>Итого: <strong id="mini-total">0 ₽</strong></span></div>
+            <ul id="price-list" class="price-list" aria-label="Демонстрационные услуги"></ul>
+            <noscript><p>Для интерактивного расчёта включите JavaScript. Актуальный прайс можно узнать в WhatsApp.</p></noscript>
+          </div>
+          <aside id="receipt" class="receipt" aria-labelledby="receipt-title">
+            <h3 id="receipt-title">Ваш визит</h3>
+            <p class="receipt-empty" id="receipt-empty">Пока ничего не выбрано.</p>
+            <div class="receipt-summary">
+              <div><span class="receipt-label">Итого</span><span class="receipt-count" id="receipt-count">0 услуг</span></div>
+              <output class="receipt-total" id="receipt-total" aria-live="polite" aria-atomic="true">0 ₽</output>
+            </div>
+            <details class="receipt-details" id="receipt-details" hidden>
+              <summary>Выбранные услуги</summary>
+              <ul id="receipt-list"></ul>
+              <button class="text-link receipt-clear" type="button" id="clear-selection">Очистить выбор</button>
+            </details>
+            <a class="button button-dark receipt-book" id="receipt-book" href="https://wa.me/79856155655" target="_blank" rel="noopener noreferrer">Записаться в WhatsApp</a>
+            <p class="micro receipt-note">Предварительный расчёт по демо-ценам.</p>
+          </aside>
+        </div>
+      </div>
+      <div class="seam seam-daylight" aria-hidden="true"></div>
+    </section>
+
+    <section id="visit" class="scene visit" aria-labelledby="visit-title">
+      <div class="interior-image" aria-hidden="true">
+        <picture data-deferred-picture>
+          <source media="(max-width: 760px)" data-srcset="assets/interior-mobile.webp">
+          <img data-src="assets/interior.webp" alt="" width="1664" height="936" decoding="async">
+        </picture>
+        <noscript><picture><source media="(max-width: 760px)" srcset="assets/interior-mobile.webp"><img src="assets/interior.webp" alt="" width="1664" height="936" loading="lazy"></picture></noscript>
+      </div>
+      <div class="visit-shade" aria-hidden="true"></div>
+      <div class="visit-light" aria-hidden="true"></div>
+      <div class="shell visit-copy">
+        <p class="kicker">Пространство заботы</p>
+        <h2 id="visit-title">Время для себя</h2>
+        <p>Выберите услуги и согласуйте удобное время в WhatsApp.</p>
+        <a class="button button-outline" href="https://wa.me/79856155655" target="_blank" rel="noopener noreferrer">Записаться</a>
+      </div>
+      <div class="shell visit-bottom">
+        <p>Выберите услуги <span aria-hidden="true">·</span> Согласуйте время <span aria-hidden="true">·</span> Приходите по записи</p>
+        <p class="micro visit-caption">Иллюстрация интерьера</p>
+      </div>
+      <div class="seam seam-shadow" aria-hidden="true"></div>
+    </section>
+
+    <section id="contacts" class="scene contacts" aria-labelledby="contacts-title">
+      <div class="map-field" aria-hidden="true"><div class="map-beam"></div><span class="map-pin"></span></div>
+      <div class="shell contacts-shell">
+        <div class="contacts-copy">
+          <p class="kicker">Контакты</p>
+          <h2 id="contacts-title">До встречи в<br>«Сфере красоты»</h2>
+          <address>
+            <p>Химки, Подрезково<br>Новозаводская, 11, 1 этаж</p>
+            <p>Ежедневно 10:00–21:00 · по записи</p>
+            <a class="phone" href="tel:+79856155655">+7 985 615-56-55</a>
+          </address>
+          <div class="actions">
+            <a class="button button-light" href="https://wa.me/79856155655" target="_blank" rel="noopener noreferrer">Записаться в WhatsApp</a>
+            <a class="button button-outline" href="https://yandex.ru/maps/?text=%D0%A5%D0%B8%D0%BC%D0%BA%D0%B8%2C%20%D0%9F%D0%BE%D0%B4%D1%80%D0%B5%D0%B7%D0%BA%D0%BE%D0%B2%D0%BE%2C%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B7%D0%B0%D0%B2%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C%2011" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
+          </div>
+        </div>
+        <p class="micro map-caption">Условная схема · точный маршрут в картах</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-content">
+      <a class="brand" href="#top" aria-label="Сфера красоты, в начало">СФЕРА КРАСОТЫ</a>
+      <p class="micro">Демонстрационная версия. Услуги и цены уточняются в салоне.</p>
+      <a href="#top" class="text-link">Наверх</a>
+    </div>
+  </footer>
+</body>
+</html>

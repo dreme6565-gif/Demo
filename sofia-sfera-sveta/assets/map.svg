@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="950" viewBox="0 0 1600 950" role="img" aria-label="Абстрактная схема улиц, не географическая карта">
+<defs>
+ <radialGradient id="background" cx="73%" cy="48%" r="80%"><stop stop-color="#34373b"/><stop offset=".48" stop-color="#242629"/><stop offset="1" stop-color="#121315"/></radialGradient>
+ <radialGradient id="light" cx="72%" cy="48%" r="34%"><stop stop-color="#a7aeb7" stop-opacity=".20"/><stop offset="1" stop-color="#b6bbc3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="haze"><stop stop-color="#141517"/><stop offset=".4" stop-color="#141517" stop-opacity=".62"/><stop offset=".8" stop-color="#141517" stop-opacity="0"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#babec3" stroke-opacity=".032" stroke-width="1"/></pattern>
+</defs>
+<path fill="url(#background)" d="M0 0h1600v950H0z"/><path fill="url(#grid)" d="M0 0h1600v950H0z"/>
+<g fill="#202225" stroke="#a9adb2" stroke-opacity=".10" stroke-width="1.5">
+<path d="M535 96 728 22 816 113 741 210 590 223Z M845 111 941 35 1081 12 1131 132 973 193Z M1176 7 1373 0 1421 131 1266 174 1157 118Z M1458 35 1600 21 1600 171 1503 200 1450 118Z"/>
+<path d="M521 251 710 241 767 344 690 423 509 398Z M767 234 916 227 952 321 857 405 795 341Z M992 227 1138 176 1205 259 1080 334 987 321Z M1242 209 1395 172 1498 252 1447 364 1305 346 1220 270Z M1514 235 1600 205 1600 353 1515 366Z"/>
+<path d="M477 450 650 454 730 531 673 652 512 623Z M702 448 850 431 915 507 894 610 760 643 715 534Z M955 381 1089 367 1167 453 1121 571 950 600 932 507Z M1212 357 1333 387 1364 508 1264 593 1158 565 1205 453Z M1422 393 1600 382 1600 531 1438 502Z"/>
+<path d="M503 663 663 687 737 797 667 950 505 939 452 770Z M765 680 899 641 1005 738 923 879 789 920 754 805Z M938 641 1109 618 1192 723 1160 837 1029 875 1039 741Z M1235 638 1368 570 1496 659 1449 794 1303 834 1202 730Z M1492 554 1600 548 1600 754 1510 802 1469 686Z M1190 882 1308 871 1476 838 1520 950 1176 950Z"/>
+</g>
+<g fill="none" stroke="#9da2a9" stroke-opacity=".27" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M332 256L493 237 747 223 955 210 1148 153 1266 194 1479 157 1600 183 M414 434 695 433 877 415 959 356 1101 349 1234 335 1431 374 1600 370 M382 640 683 668 751 662 922 628 1130 596 1265 609 1400 527 1600 544 M511 975 704 958 937 907 1022 908 1175 857 1302 853 1475 815 1600 809"/>
+<path d="M730 -20 828 114 753 223 785 348 705 434 735 535 737 677 761 805 719 973 M941 -20 836 113 955 210 974 335 923 507 922 628 1019 738 937 907 955 968 M1112 -20 1148 153 1212 263 1101 349 1181 452 1130 596 1209 730 1175 857 1155 970 M1400 -30 1446 128 1479 157 1510 242 1431 374 1386 525 1419 618 1494 659 1475 815 1545 969"/>
+</g>
+<g fill="none" stroke="#b3b9c1" stroke-opacity=".14" stroke-width="4" stroke-linecap="round">
+<path d="M450 106Q741 272 955 210T1451 115 1650 177 M338 714Q663 576 923 507T1212 263 1429 70 M866 1010Q882 765 922 628T1265 609 1670 650"/>
+</g>
+<path fill="url(#light)" d="M0 0h1600v950H0z"/>
+<path fill="url(#haze)" d="M0 0h1600v950H0z"/>
+</svg>
